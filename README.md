@@ -7,3 +7,5 @@
 Напоминания: экспорт iCalendar с Europe/Moscow и VALARM. Пользователь должен добавить файл в свой календарь и включить его уведомления. Страница не отправляет push. Telegram не подключён, ключи ботов на клиенте не хранятся.
 
 В репозитории только общий туристический маршрут и публичные источники. Личные файлы, заметки и распорядок не включены. Не загружайте их в репозиторий или публичные issues. Подробности об изображениях — CREDITS.md. Шрифты — Unbounded и Golos Text, лицензии OFL рядом.
+
+Visual identity: ST-Bilibin headings, Golos Text interface, frost backgrounds and crystal figures from the user-supplied bundle. Figures support pointer/keyboard rotation when WebGL2 is available, with static WebP fallback. No autoplay by default. Identity assets are local; no external scripts, fonts or analytics.
