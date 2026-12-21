@@ -156,7 +156,7 @@ function showDay(i,{focus=false,scroll=false,animate=true}={}){
  document.dispatchEvent(new CustomEvent('pskov-day',{detail:i}));
  save();
 }
-function setMood(i,id){state.moods[i]=id;renderDay(i,{animate:true});save();document.querySelector(`#panel-${i} [data-mood="${id}"]`)?.focus({preventScroll:true});notify(`${DATA.days[i].date}: ${variant(i).name}`);}
+function setMood(i,id){state.moods[i]=id;renderDay(i,{animate:true});document.dispatchEvent(new CustomEvent('pskov-mood',{detail:i}));save();document.querySelector(`#panel-${i} [data-mood="${id}"]`)?.focus({preventScroll:true});notify(`${DATA.days[i].date}: ${variant(i).name}`);}
 function mutateDay(i,selector){renderDay(i,{animate:true});save();if(selector)document.querySelector(selector)?.focus({preventScroll:true});}
 function syncMeals(){document.querySelectorAll('[data-restaurant]').forEach(b=>b.setAttribute('aria-pressed',String(state.dinners[+b.dataset.dinnerDay]===b.dataset.restaurant)));}
 function checkProgress(){
@@ -176,8 +176,61 @@ function planText(){
  if(state.notes.trim())t+='\n\nНАШИ ЗАМЕТКИ\n'+state.notes;
  return t;
 }
-const ART={pskov:{file:'crystal-snegurochka.webp',model:'snegurochka',title:'Снегурочка · первый день',desc:'Сумеречный лёд и начало путешествия. Днём — старый Псков, затем вертеп и тёплый вечер.',caption:'Хрустальная Снегурочка — декоративный символ первого дня, а не изображение места или экспоната.'},christmas:{file:'crystal-angel.webp',model:'angel',title:'Ангел · свет Рождества',desc:'Праздничный день в своём ритме: народные обычаи, ярмарка и время для тепла. Точную программу ещё нужно проверить.',caption:'Хрустальный ангел — декоративный рождественский образ, а не изображение места или подтверждённого события.'},izborsk:{file:'crystal-tree.webp',model:'tree',title:'Ёлка · зимний Изборск',desc:'Последний день среди зимней хвои и старого камня. Крепость, промыслы и горячий обед перед дорогой домой.',caption:'Хрустальная ёлка — декоративный символ третьего дня, а не изображение Изборска или музейного экспоната.'},crafts:{file:'crystal-garland.webp',title:'Гирлянда · красота деталей',desc:'Орнамент, украшения и ручная работа. Рассматривать детали, узнавать привычные формы и выбирать своё.',caption:'Хрустальная гирлянда — декоративный образ ремесла, а не изображение экспоната выставки.'}};
-const PLACE_ART={krom:'pskov',dovmont:'pskov',golden:'pskov',show:'christmas',christmaswalk:'christmas',fairlong:'christmas',fairshort:'christmas',tiles:'crafts',exhibit:'crafts',fortress:'izborsk',shortfort:'izborsk'};
+const ART={
+ river:{file:'view-river.jpg',"title": "Кром над Псковой", "caption": "Собор и стены Крома на заснеженном берегу Псковы", "year": "2017", "width": 1280, "height": 853, "author": "Andreykokin", "license": "CC BY-SA 4.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Кремль_вид_с_реки.jpg"},
+ evening:{file:'view-evening.jpg',"title": "Закат в Пскове", "caption": "Стены Псковского Крома и купола в лучах заходящего солнца", "year": "2017", "width": 1280, "height": 853, "author": "Andreykokin", "license": "CC BY-SA 4.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Псковский_кремль_вид_снаружи_на_собор.jpg"},
+ izborsk:{file:'view-izborsk.jpg',"title": "Изборская крепость", "caption": "Талавская башня со стороны двора Изборской крепости", "year": "2017", "width": 1280, "height": 853, "author": "Andreykokin", "license": "CC BY-SA 4.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Талавская_башня_вид_со_двора.jpg"},
+ dovmont:{file:'view-dovmont.jpg',"title": "Довмонтов город", "caption": "Довмонтов город в январских сумерках", "year": "2017", "width": 1280, "height": 853, "author": "Andreykokin", "license": "CC BY-SA 4.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Довмонтов_город_вечер.jpg"},
+ bridge:{file:'view-bridge.jpg',"title": "Золотая набережная", "caption": "Вид с моста на Пскову, Кром и дома на набережной", "year": "2022", "width": 1280, "height": 922, "author": "BKDRF", "license": "CC BY 4.0", "licenseURL": "https://creativecommons.org/licenses/by/4.0", "source": "https://commons.wikimedia.org/wiki/File:Kremlin_of_Pskov_from_a_bridge_04.jpg"},
+ krom:{file:'view-krom.jpg',"title": "Псковский Кром", "caption": "Довмонтова башня и купола Троицкого собора, Псков", "year": "2023", "width": 1280, "height": 719, "author": "Tatyana Synchikova", "license": "CC BY-SA 4.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Псков._Башня_Довмонтова._Январь_2023_года.jpg"},
+ night:{file:'view-night.jpg',"title": "Псков после заката", "caption": "Вечерняя подсветка Троицкого собора и колокольни в Пскове", "year": "2011", "width": 1280, "height": 717, "author": "Wikingenge", "license": "CC BY-SA 3.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:KRom_06.jpg"},
+ walls:{file:'view-walls.jpg',"title": "Стены Изборска", "caption": "Заснеженные стены Изборской крепости", "year": "2011", "width": 1280, "height": 960, "author": "Wikingenge", "license": "CC BY-SA 3.0", "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0", "source": "https://commons.wikimedia.org/wiki/File:Izborsk_07.jpg"},
+ cityArt:{file:'pskov.webp',title:'Псков у воды',caption:'Зимний вид на кремлёвские стены. Иллюстрация к прогулке.'},
+ fairArt:{file:'christmas.webp',title:'Рождественская ярмарка',caption:'Иллюстрация с вертепом и колядной звездой. Программа и время ярмарки ещё уточняются.'},
+ craftArt:{file:'crafts.webp',title:'Традиционное ремесло',caption:'Изразцы, вышивка и украшения. Иллюстрация к музейному маршруту.'},
+ izbArt:{file:'izborsk.webp',title:'Зимний Изборск',caption:'Иллюстрация к поездке в Изборскую крепость.'}
+};
+const PLACE_ART={dovmont:'dovmont',prikaz:'dovmont',krom:'krom',golden:'bridge',show:'fairArt',christmaswalk:'cityArt',fairlong:'fairArt',fairshort:'fairArt',tiles:'craftArt',exhibit:'craftArt',fortress:'walls',shortfort:'walls',driveizb:'izbArt',rest:'night'};
+const ALBUMS=[['river','dovmont','krom','bridge'],['evening','bridge','night'],['izborsk','walls']];
+const photosFor=i=>i===2&&variant(i).id==='home'?['dovmont','river','krom']:ALBUMS[i];
+const localImage=a=>'assets/'+a.file;
+function photoMarkup(key,group,css=''){
+ const a=ART[key],tag=a.source?'Фото':'Иллюстрация';
+ const title=group?'Смотреть фотографии за '+DATA.days[group-1].date:'Увеличить изображение';
+ return `<button type="button" class="${css}" data-art="${key}" ${group?'data-album="'+(group-1)+'"':''} aria-label="${esc(title+' · '+a.title)}" aria-haspopup="dialog"><img src="${localImage(a)}" width="${a.width||1536}" height="${a.height||1024}" loading="lazy" alt="${esc(a.caption)}"><span class="image-zoom">${group?'Все фото · '+photosFor(group-1).length:tag} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7"/></svg></span></button>`;
+}
+function decorateOverview(){
+ document.querySelectorAll('.day-card[data-open-day]').forEach((card,i)=>{
+  const frame=document.createElement('div');frame.className='day-window';
+  frame.innerHTML=photoMarkup(ALBUMS[i][0],i+1,'window-picture');
+  card.prepend(frame);
+  const tab=document.getElementById('tab-'+i),toy=card.querySelector('.card-figure img').cloneNode(false);
+  toy.className='tab-toy';toy.alt='';tab.prepend(toy);
+ });
+}
+function syncOverview(i){
+ const home=i===2&&variant(i).id==='home';
+ const card=document.querySelector('.day-card[data-open-day="'+i+'"]');
+ const key=photosFor(i)[0],frame=card.querySelector('.day-window');
+ if(frame&&frame.firstElementChild?.dataset.art!==key)frame.innerHTML=photoMarkup(key,i+1,'window-picture');
+ if(!card.dataset.originalTitle){
+  card.dataset.originalTitle=card.querySelector('h3').textContent;
+  card.dataset.originalEyebrow=card.querySelector('.eyebrow').textContent;
+  card.dataset.originalNote=card.querySelector('p:last-of-type').innerHTML;
+ }
+ card.querySelector('h3').textContent=home?'Из Пскова домой':i===0&&!state.puppet?'Псков и изразцы':card.dataset.originalTitle;
+ card.querySelector('.eyebrow').textContent=home?'ПЯТНИЦА · ПСКОВ':card.dataset.originalEyebrow;
+ const sc=schedule(i);
+ const b=base(i),c=config(i),untouched=c.start===b[0].baseStart&&!c.excluded.length&&!Object.keys(c.durations).length&&c.order.every((k,n)=>k===b[n].key);
+ const initial=variant(i).id===DATA.days[i].variants[0].id&&untouched&&!personalPayload&&(i!==0||state.puppet);
+ const summary=card.querySelector('p:last-of-type');
+ if(initial)summary.innerHTML=card.dataset.originalNote;
+ else summary.innerHTML=esc(variant(i).name)+'<br>'+esc(clock(sc.start)+' – '+clock(sc.end));
+ if(i===2){
+  document.querySelector('#top').toggleAttribute('data-early',home);
+  document.querySelector('#tab-2 small').textContent=home?'ДОМОЙ':'ИЗБОРСК';
+ }
+}
 let undoHistory=[],pendingChoice=null,pendingImport=null,calendarContext=null;
 try{const h=JSON.parse(localStorage.getItem(KEY+':undo')||'[]');if(Array.isArray(h))undoHistory=h.slice(-5).filter(x=>x&&x.state&&Array.isArray(x.state.moods));}catch(_){}
 const clone=v=>JSON.parse(JSON.stringify(v));
@@ -193,20 +246,25 @@ function syncPersonalStorage(){try{if(personalPayload)localStorage.setItem(PERSO
 function restoreUndo(){const previous=undoHistory.pop();if(!previous)return;try{const p=previous.personal?validatePersonal(previous.personal):null;usePersonal(p);state=previous.state;state.edit=false;syncPersonalStorage();renderAll();showDay(state.day);paintChecklist();document.getElementById('notes').value=state.notes;save();notify('Последнее изменение отменено.');}catch(_){notify('Не удалось восстановить это изменение.');syncTools();}}
 function decorateFrost(root=document){root.querySelectorAll('.mood,.day-card,.stop,.day-aside,.food-card,.notes-card,.postcard,.local-tools,.day-image').forEach(el=>{if(!el.querySelector(':scope > .frost-rim')){const rim=document.createElement('span');rim.className='frost-rim';rim.setAttribute('aria-hidden','true');el.append(rim);}});}
 function decorateDay(i){
- const panel=document.getElementById('panel-'+i),art=document.getElementById('journey-art-'+i);
+ const panel=document.getElementById('panel-'+i),home=i===2&&variant(i).id==='home';
+ syncOverview(i);
+ if(home){
+  panel.querySelector('.day-heading h3').textContent='Утро в Пскове и дорога домой';
+  panel.querySelector('.day-heading p').textContent='Поздний завтрак, Приказная палата и ранний выезд в Петербург';
+ }
  const dayCards=[
-  ['Первый вечер в Пскове','У слияния двух рек найдите ракурс, где за крепостной стеной видны купола Троицкого собора. Здесь можно сделать первый снимок вдвоём.'],
-  ['При свете фонаря','На ярмарке присмотрите друг другу по маленькой ёлочной игрушке. Дома они будут напоминать об этом Рождестве.'],
-  ['По карте домой',variant(i).id==='home'?'Выберите в Пскове одно место, куда хочется вернуться весной, и отметьте его на карте.':'У Изборской крепости посмотрите в сторону Городищенского озера. А за обедом выберите по одному месту, куда хочется вернуться.']
+  ['Кром над Псковой','Встаньте у изгиба реки и найдите ракурс, где купола видны из-за крепостной стены. Здесь можно сделать первый снимок вдвоём.'],
+  ['Последний свет над Кромом','Перед сумерками загляните к стенам Крома. Если на ярмарке найдутся ёлочные игрушки, выберите друг другу по одной на память.'],
+  home?['В Довмонтовом городе','Перед отъездом выберите в Пскове место, куда хочется вернуться весной, и отметьте его на карте.']:['Талавская башня','Посмотрите на башню со двора крепости. Попробуйте найти в каменной кладке границу между старой стеной и поздними пристройками.']
  ];
  const image=document.createElement('figure');image.className='day-image winter-postcard';
- const card=art.cloneNode(false);card.removeAttribute('id');card.removeAttribute('aria-hidden');card.removeAttribute('fetchpriority');card.className='postcard-couple';card.loading='lazy';
+ image.innerHTML=photoMarkup(photosFor(i)[0],i+1,'day-photo');
  const caption=document.createElement('figcaption');
- caption.innerHTML=`<span class="art-tag">${esc(DATA.days[i].date)} · открытка для двоих</span><h4>${dayCards[i][0]}</h4><p>${dayCards[i][1]}</p><button type="button" class="postcard-save" data-postcard="${i}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Рассмотреть и сохранить</button>`;
- image.append(card,caption);
+ caption.innerHTML=`<span class="art-tag">${esc(DATA.days[i].date)} · ${i===2&&!home?'Изборск':'Псков'}</span><h4>${dayCards[i][0]}</h4><p>${dayCards[i][1]}</p><button type="button" class="postcard-save" data-postcard="${i}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 8 10-8M2 19l7-7m6 0 7 7"/></svg>Открытка с путешественниками</button>`;
+ image.append(caption);
  panel.querySelector('.moods').before(image);
  const quick=document.createElement('div');quick.className='quick-planner interactive';quick.innerHTML=`<div><strong>Какой день хочется сейчас?</strong><p>Условия выбираете вы. Это не прогноз погоды.</p></div><div class="quick-actions"><button data-quick="clear" data-day="${i}">Ясно · гулять</button><button data-quick="cold" data-day="${i}">Холодно · в тепло</button><button data-quick="tired" data-day="${i}">Меньше сил</button></div>`;panel.querySelector('.moods').before(quick);
- panel.querySelectorAll('.stop').forEach(el=>{const row=schedule(i).rows.find(s=>s.key===el.dataset.key),art=PLACE_ART[row?.id],body=el.querySelector('.stop-body');if(art){const v=ART[art],figure=document.createElement('figure');figure.className='place-preview';figure.innerHTML=`<button data-art="${art}" aria-label="Рассмотреть хрустальный образ: ${esc(v.title)}"><img src="assets/${v.file}" width="1600" height="1600" loading="lazy" alt="${esc(v.caption)}"><span class="image-zoom">Рассмотреть образ ↗</span></button><figcaption>${esc(v.caption)}</figcaption>`;body.querySelector('.place').after(figure);}const reminder=document.createElement('button');reminder.className='calendar-link';reminder.dataset.remind=row.key;reminder.dataset.day=i;reminder.textContent='Напомнить в календаре';body.append(reminder);});
+ panel.querySelectorAll('.stop').forEach(el=>{const row=schedule(i).rows.find(s=>s.key===el.dataset.key),art=PLACE_ART[row?.id],body=el.querySelector('.stop-body');if(art){const v=ART[art],figure=document.createElement('figure');figure.className='place-preview';figure.innerHTML=photoMarkup(art,0)+'<figcaption>'+esc(v.caption)+'</figcaption>';body.querySelector('.place').after(figure);}const reminder=document.createElement('button');reminder.className='calendar-link';reminder.dataset.remind=row.key;reminder.dataset.day=i;reminder.textContent='Напомнить в календаре';body.append(reminder);});
  decorateFrost(panel);
 }
 function closeDialog(id){const dialog=document.getElementById(id);if(window.PskovMotion?.closeDialog)window.PskovMotion.closeDialog(dialog);else dialog.close();}
@@ -218,7 +276,48 @@ function previewChoice(i,condition){
  document.getElementById('choice-route').innerHTML=result.rows.map(s=>`<li><time>${esc(s.time)}</time><span>${esc(item(i,s).title)}</span></li>`).join('');
  document.getElementById('choice-note').textContent=(condition==='cold'?'Даже тёплый сценарий включает короткие выходы на улицу. ':'')+(result.warnings.length?result.warnings.join(' '):'Показан ваш вариант этого сценария, включая ранее сохранённые правки.');openDialog('choice-dialog');
 }
-function showArt(key){const a=ART[key];if(!a)return;document.getElementById('art-image').src='assets/'+a.file;document.getElementById('art-image').alt=a.caption;document.getElementById('art-title').textContent=a.title;document.getElementById('art-caption').textContent=a.caption;openDialog('art-dialog');}
+let gallery=[],galleryIndex=0,photoRevision=0;
+const artDialog=document.getElementById('art-dialog'),artImg=document.getElementById('art-image');
+function renderPhoto(){
+ const a=ART[gallery[galleryIndex]];if(!a)return;
+ const rev=++photoRevision;
+ artImg.alt=a.caption;artImg.src=localImage(a);
+ artImg.decode?.().then(()=>{
+  if(rev===photoRevision&&!dayMotionPreference.matches)artImg.animate?.([{opacity:.4},{opacity:1}],{duration:320,easing:'ease-out'});
+ }).catch(()=>{});
+ document.getElementById('art-title').textContent=a.title;
+ document.getElementById('art-caption').textContent=a.caption;
+ const source=document.getElementById('art-source');
+ if(a.source){
+  source.innerHTML=`Фото · <a href="${esc(a.source)}" target="_blank" rel="noopener noreferrer">${esc(a.author)} · ${a.year}</a> · <a href="${esc(a.licenseURL)}" target="_blank" rel="noopener noreferrer">${esc(a.license)}</a>`;
+ }else source.textContent='Иллюстрация создана для путеводителя с помощью ИИ.';
+ document.getElementById('album-pager').hidden=gallery.length<=1;
+ document.getElementById('album-count').textContent=(galleryIndex+1)+' из '+gallery.length;
+}
+function showArt(key,day){
+ if(!ART[key])return;
+ gallery=day===undefined?[key]:photosFor(Number(day));
+ galleryIndex=Math.max(0,gallery.indexOf(key));
+ renderPhoto();openDialog('art-dialog');
+}
+function browsePhoto(direction){
+ if(!artDialog.open||gallery.length<=1)return;
+ galleryIndex=(galleryIndex+direction+gallery.length)%gallery.length;
+ renderPhoto();
+}
+artDialog.querySelectorAll('[data-photo-step]').forEach(button=>button.addEventListener('click',()=>browsePhoto(+button.dataset.photoStep)));
+artDialog.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();browsePhoto(e.key==='ArrowLeft'?-1:1)}
+});
+let swipe;
+artImg.addEventListener('dragstart',e=>e.preventDefault());
+artImg.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0){swipe=[e.clientX,e.clientY,e.pointerId];artImg.setPointerCapture?.(e.pointerId)}});
+artImg.addEventListener('pointercancel',()=>{swipe=null});
+artImg.addEventListener('pointerup',e=>{
+ if(!swipe||e.pointerId!==swipe[2])return;
+ const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+ if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.35)browsePhoto(dx<0?1:-1);
+});
 function downloadBlob(content,name,type){const url=URL.createObjectURL(new Blob([content],{type})),link=document.createElement('a');link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
 function showReminder(i,key){
  const row=key?schedule(i).rows.find(s=>s.key===key):schedule(i).rows[0];if(!row)return;const event=item(i,row);calendarContext={i,key:row.key,duration:row.duration,location:event.where};
@@ -233,7 +332,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.closest('.drag-grip'))ch
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.close){closeDialog(b.dataset.close);return;}
- if(b.dataset.art){showArt(b.dataset.art);return;}
+ if(b.dataset.art){showArt(b.dataset.art,b.dataset.album);return;}
  if(b.dataset.quick){previewChoice(+b.dataset.day,b.dataset.quick);return;}
  if(b.id==='apply-choice'&&pendingChoice){checkpoint();const {i,mood}=pendingChoice;closeDialog('choice-dialog');setMood(i,mood);pendingChoice=null;return;}
  if(b.id==='undo-change'){restoreUndo();return;}
@@ -266,7 +365,7 @@ document.getElementById('source-grid').innerHTML=DATA.sources.map(s=>`<article c
 document.getElementById('notes').value=state.notes;
 document.querySelector('.snow').innerHTML=Array.from({length:24},(_,i)=>`<i style="--x:${(i*37)%100}%;--s:${i%3+1}px;--d:${13+i%8}s;--delay:-${i*1.7}s"></i>`).join('');
 function snowState(){document.body.classList.toggle('no-snow',!state.snow);document.getElementById('snow-toggle').setAttribute('aria-pressed',String(state.snow));}
-renderAll();showDay(state.day,{animate:false});checkProgress();snowState();decorateFrost();
+decorateOverview();renderAll();showDay(state.day,{animate:false});checkProgress();snowState();decorateFrost();
 document.addEventListener('pskov-select',e=>{
  const i=e.detail;
  if(Number.isInteger(i)&&i>=0&&i<DATA.days.length&&i!==state.day)showDay(i);

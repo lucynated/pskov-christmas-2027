@@ -1,142 +1,154 @@
 (()=>{
  'use strict';
  const hero=document.querySelector('.identity-hero'),box=hero.querySelector('.journey');
- const stage=box.querySelector('.journey-stage'),art=Array.from(stage.querySelectorAll('img'));
+ const stage=box.querySelector('.journey-stage'),medal=stage.querySelector('.keepsake'),art=Array.from(stage.querySelectorAll('.journey-cards img'));
  const dates=Array.from(box.querySelectorAll('[data-journey-day]'));
- const mode=box.querySelector('#journey-mode'),play=box.querySelector('#journey-play'),status=box.querySelector('.journey-status');
+ const cards=Array.from(document.querySelectorAll('.day-card[data-open-day]'));
+ const play=box.querySelector('#journey-play'),letter=box.querySelector('#journey-letter');
+ const action=hero.querySelector('.hero-actions .btn');
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');
- const hover=matchMedia('(hover:hover)');
+ const hover=matchMedia('(any-hover:hover)');
  let selected=Number(document.querySelector('.daytab[aria-selected=true]').dataset.tab);
- let current=selected,scene=null,live=false,busy=false,running=false,timer=0,touch;
+ let current=selected,running=false,timer=0;
  const setLabel=(button,label)=>{button.setAttribute('aria-label',label);button.title=label};
- const hint=()=>{status.textContent=live?(hover.matches&&!reduce.matches?'Наведите на пару или поверните её мышью.':'Потяните в сторону, чтобы повернуть пару.'):''};
- let spin=0,previous=0;
- function stopSpin(){cancelAnimationFrame(spin);spin=previous=0}
- function turn(now){
-  if(!live||reduce.matches||running||document.hidden||!scene.inside||scene.trip){stopSpin();return}
-  if(previous)scene.angle+=Math.min(64,now-previous)*Math.PI/10000;
-  previous=now;scene.redraw();spin=requestAnimationFrame(turn);
+ const emblems=['Снегурочка','Ангел','Ёлка'];
+ const names=['Сочельник','Рождество','Изборск'];
+ const toy=stage.querySelector('.medal-toy'),edge=stage.querySelector('.medal-edge');
+ cards.forEach(card=>{const img=card.querySelector('pskov-figure img').cloneNode(false);img.alt='';img.draggable=false;toy.append(img)});
+ let angle=0,raf=0,hold=0,inside=false,visible=true,drag=null,ignoreClick=false;
+ const mod=(a,n=360)=>((a%n)+n)%n;
+ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+ const resetMotion=()=>{cancelAnimationFrame(raf);clearTimeout(hold);raf=hold=0};
+ function paint(a){
+  angle=a;
+  edge.style.opacity=String(clamp(1-22*Math.abs(Math.cos(a*Math.PI/180)),0,1));
+  medal.style.transform='rotateY('+a+'deg)';
+  const reverse=mod(a+90)>=180;
+  if(stage.getAttribute('aria-pressed')!==String(reverse)){
+   stage.setAttribute('aria-pressed',String(reverse));
+   stage.setAttribute('aria-label',reverse?emblems[current]+' · вернуть путешественников':'Показать символ дня · '+emblems[current]);
+  }
  }
- stage.addEventListener('pointerenter',e=>{
-  if(live&&hover.matches&&e.pointerType!=='touch'&&!spin&&!reduce.matches)spin=requestAnimationFrame(turn);
+ function turnTo(target,ms,done){
+  resetMotion();
+  const from=angle,delta=target-from;
+  if(reduce.matches||!visible||document.hidden||Math.abs(delta)<.2){paint(mod(target));done?.();return}
+  const start=performance.now();
+  const tick=now=>{
+   const t=clamp((now-start)/ms,0,1);
+   const eased=t*t*(3-2*t);
+   paint(from+delta*eased);
+   if(t<1)raf=requestAnimationFrame(tick);
+   else{raf=0;paint(mod(target));done?.()}
+  };
+  raf=requestAnimationFrame(tick);
+ }
+ function faceFront(){
+  turnTo(Math.round(angle/360)*360,Math.max(260,Math.min(820,Math.abs(mod(angle+180)-180)*5)));
+ }
+ function hoverTurn(){
+  if(!inside||running||drag||reduce.matches||document.hidden||!visible||document.querySelector('dialog[open]'))return;
+  const target=(Math.floor((angle+.2)/180)+1)*180;
+  turnTo(target,1450,()=>{hold=setTimeout(hoverTurn,mod(target)===180?980:2300)});
+ }
+ box.addEventListener('pointerenter',e=>{
+  if(e.pointerType==='touch'||!hover.matches)return;
+  inside=true;
+  if(!reduce.matches&&!drag&&!running){resetMotion();hold=setTimeout(hoverTurn,110)}
  });
- stage.addEventListener('pointerleave',stopSpin);
- stage.addEventListener('keydown',stopSpin,true);
+ box.addEventListener('pointerleave',e=>{
+  if(e.pointerType==='touch')return;
+  inside=false;if(!drag&&!reduce.matches)faceFront()
+ });
  function draw(i){
   current=i;hero.dataset.scene=String(i);
+  const day=(6+i)+' января';
+  const early=i===2&&hero.hasAttribute('data-early');
+  stage.querySelector('.medal-day').textContent=day;
+  stage.querySelector('.medal-place').textContent=early?'Домой':names[i];
+  stage.setAttribute('aria-label',stage.getAttribute('aria-pressed')==='true'?emblems[i]+' · вернуть путешественников':'Показать символ дня · '+emblems[i]);
+  action.textContent='План на '+day;
+  letter.dataset.postcard=i;setLabel(letter,'Открытка на '+day);
   dates.forEach((b,n)=>{
    b.setAttribute('aria-pressed',String(n===i));
-   if(n===i&&!live)art[n].removeAttribute('aria-hidden');
-   else art[n].setAttribute('aria-hidden','true');
+   if(n===i)art[n].removeAttribute('aria-hidden');else art[n].setAttribute('aria-hidden','true');
+   cards[n].toggleAttribute('data-current',n===i);
   });
-  if(scene&&scene.getAttribute('day')!==String(i))scene.setAttribute('day',String(i));
  }
  function stop(){
   running=false;clearTimeout(timer);play.removeAttribute('data-playing');
-  setLabel(play,live?'Пройти маршрут в 3D':'Пройти маршрут по открыткам');
+  setLabel(play,'Пройти маршрут по открыткам');
  }
  function choose(i){
-  stopSpin();stop();selected=i;draw(i);if(!busy)hint();
+  stop();faceFront();selected=i;draw(i);
   document.dispatchEvent(new CustomEvent('pskov-select',{detail:i}));
  }
  dates.forEach((b,i)=>b.addEventListener('click',()=>choose(i)));
- document.addEventListener('pskov-day',e=>{stop();selected=e.detail;draw(selected)});
+ document.addEventListener('pskov-day',e=>{stop();faceFront();selected=e.detail;draw(selected)});
+ document.addEventListener('pskov-mood',()=>{if(!running)draw(selected)});
  function next(){
   clearTimeout(timer);
   if(!running)return;
   timer=setTimeout(()=>{
    if(current===2){stop();draw(selected);return}
-   draw(current+1);
-   if(!live||!scene.trip)next();
-  },live?2300:3200);
+   draw(current+1);next();
+  },3500);
  }
  play.addEventListener('click',()=>{
-  if(busy)return;
-  stopSpin();
   if(running){choose(current);return}
-  running=true;play.setAttribute('data-playing','');setLabel(play,'Остановить на этом дне');
-  if(live)scene.setPaused(true);
-  draw(0);
-  if(live){scene.trip=null;scene.day=0;scene.angle=0;scene.setPaused(false)}
-  next();
+  faceFront();running=true;play.setAttribute('data-playing','');setLabel(play,'Остановить на этом дне');
+  draw(0);next();
  });
- // A user can swipe the illustrations, or rotate the live model using the same area.
+ action.addEventListener('click',()=>{if(running)choose(current)});
+ letter.addEventListener('click',()=>{if(running)choose(current);faceFront()});
+ // Touch motion is local to the two-sided illustration. A vertical gesture belongs to the page.
  stage.addEventListener('pointerdown',e=>{
-  stopSpin();
-  if(!e.isPrimary||e.button!==0)return;
+  if(!e.isPrimary||e.button!==0||drag)return;
   if(running)choose(current);
-  if(live)return;
-  touch={x:e.clientX,y:e.clientY,id:e.pointerId};
-  stage.setPointerCapture?.(e.pointerId);
+  resetMotion();ignoreClick=false;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,lastX:e.clientX,lastTime:e.timeStamp,start:angle,
+    gain:205/Math.max(160,medal.offsetWidth),speed:0,axis:''};
+  if(e.isTrusted)stage.setPointerCapture?.(e.pointerId);
  });
- stage.addEventListener('pointercancel',()=>touch=null);
- stage.addEventListener('pointerup',e=>{
-  if(!touch||touch.id!==e.pointerId||live)return;
-  const dx=e.clientX-touch.x,dy=e.clientY-touch.y;touch=null;
-  if(Math.abs(dx)>38&&Math.abs(dx)>Math.abs(dy)*1.4)choose((current+(dx<0?1:2))%3);
+ stage.addEventListener('pointermove',e=>{
+  const d=drag;if(!d||d.id!==e.pointerId)return;
+  const dx=e.clientX-d.x,dy=e.clientY-d.y;
+  if(!d.axis&&Math.hypot(dx,dy)>5){d.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';ignoreClick=true}
+  if(d.axis!=='x')return;
+  stage.dataset.dragging='';
+  d.speed=(e.clientX-d.lastX)*d.gain/Math.max(10,e.timeStamp-d.lastTime);
+  d.lastX=e.clientX;d.lastTime=e.timeStamp;
+  paint(d.start+dx*d.gain);
  });
+ function finishDrag(e){
+  const d=drag;if(!d||e.pointerId!==d.id)return;
+  drag=null;delete stage.dataset.dragging;
+  if(d.axis==='x'&&e.type==='pointerup'){
+   const velocity=e.timeStamp-d.lastTime<90&&!reduce.matches?clamp(d.speed*68,-54,54):0;
+   const target=Math.round((angle+velocity)/180)*180;
+   turnTo(target,clamp(240+Math.abs(target-angle)*2,230,670));
+  }else if(d.axis||e.type!=='pointerup'){ignoreClick=true;faceFront()}
+ }
+ for(const evt of ['pointercancel','pointerup','lostpointercapture'])stage.addEventListener(evt,finishDrag);
+ function flip(dir){
+  if(running)choose(current);
+  turnTo((dir>0?Math.floor((angle+1)/180)+1:Math.ceil((angle-1)/180)-1)*180,800);
+ }
+ stage.addEventListener('click',e=>{if(!ignoreClick||e.detail===0)flip(1);ignoreClick=false});
  stage.addEventListener('dragstart',e=>e.preventDefault());
- // Never keep a slideshow running or change the plan while a reader is elsewhere.
- const returnToDay=()=>{if(running){stop();draw(selected)}};
- if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{if(!e.isIntersecting)returnToDay()}).observe(box);
- document.addEventListener('visibilitychange',()=>{
-  if(document.hidden)returnToDay();
-  if(live)scene.setPaused(document.hidden);
+ stage.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Enter',' ','Home','Escape'].includes(e.key))return;
+  e.preventDefault();if(e.repeat)return;
+  if(e.key==='Home'||e.key==='Escape')faceFront();else flip(e.key==='ArrowLeft'?-1:1);
  });
+ function rest(){
+  resetMotion();drag=null;inside=false;delete stage.dataset.dragging;paint(0);
+  if(running){stop();draw(selected)}
+ }
+ if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{visible=e.isIntersecting;if(!visible)rest()}).observe(box);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)rest()});
  box.addEventListener('keydown',e=>{if(e.key==='Escape'&&running)choose(current)});
- reduce.addEventListener('change',()=>{
-  if(!scene)return;
-  stopSpin();if(live)hint();
-  scene.reduced=reduce.matches;
-  if(reduce.matches){scene.trip=null;scene.day=current;scene.redraw();if(running)next()}
- });
- function showScene(on){
-  stopSpin();
-  busy=false;mode.removeAttribute('aria-busy');mode.disabled=false;
-  live=on;box.classList.toggle('is-live',on);
-  mode.setAttribute('aria-pressed',String(on));
-  setLabel(mode,on?'Вернуться к открыткам':'Посмотреть путешественников в 3D');
-  mode.querySelector('span').textContent=on?'2D':'3D';
-  if(scene){
-   scene.inert=!on;scene.setAttribute('aria-hidden',String(!on));scene.angle=0;
-   scene.toggleAttribute('postcard',!on);scene.setPaused(!on||document.hidden);
-  }
-  draw(current);hint();stop();
- }
- function fallback(){
-  showScene(false);
-  status.textContent='3D недоступно. Открытки можно листать по датам.';
-  mode.hidden=true;mode.style.display='none';
- }
- function prepare(){
-  if(!customElements.get('pskov-journey')){fallback();return}
-  scene=document.createElement('pskov-journey');scene.setAttribute('day',String(current));
-  scene.inert=true;scene.setAttribute('aria-hidden','true');
-  scene.addEventListener('unavailable',fallback,{once:true});
-  scene.addEventListener('prepared',()=>{
-   if(mode.hidden)return;
-   requestAnimationFrame(()=>showScene(true));
-  },{once:true});
-  scene.addEventListener('arrival',next);
-  stage.append(scene);
-  scene.querySelector('canvas')?.addEventListener('webglcontextlost',fallback,{once:true});
- }
- mode.addEventListener('click',()=>{
-  if(busy)return;
-  if(running)choose(current);
-  if(scene){showScene(!live);return}
-  if(!window.customElements||!window.WebGL2RenderingContext||!window.ResizeObserver||!window.IntersectionObserver){fallback();return}
-  // A browser can expose the interface with GPU contexts disabled.
-  const gl=document.createElement('canvas').getContext('webgl2',{powerPreference:'low-power'});
-  if(!gl){fallback();return}
-  gl.getExtension('WEBGL_lose_context')?.loseContext();
-  busy=true;mode.disabled=true;mode.setAttribute('aria-busy','true');
-  status.textContent='Готовим объёмную сцену…';
-  if(customElements.get('pskov-journey')){prepare();return}
-  const script=document.createElement('script');script.src='travelers.js?v=20261221-5';
-  script.onload=prepare;script.onerror=()=>{busy=false;mode.disabled=false;mode.removeAttribute('aria-busy');status.textContent='Сцена не загрузилась. Нажмите 3D ещё раз.'};
-  document.head.append(script);
- });
+ reduce.addEventListener?.('change',rest);
  // A keepsake uses the same transparent artwork, ice corners and lettering as the page.
  const souvenir=document.getElementById('souvenir'),picture=document.getElementById('souvenir-preview');
  const save=document.getElementById('souvenir-download');

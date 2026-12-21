@@ -15,6 +15,8 @@
   document.querySelectorAll('pskov-figure').forEach(f=>{
    if(figures.has(f))return;figures.add(f);
    f.setAttribute('title','Наведите, чтобы вращать. На телефоне нажмите на фигурку.');
+   // Selecting a still ornament opens its day when the 3D viewer cannot start.
+   f.addEventListener('click',()=>{if(f.dataset.fallback)f.closest('.day-card')?.querySelector('.day-card-select')?.click()});
    const canvas=f.shadowRoot?.querySelector('canvas');
    function fallback(){
     f.pause?.();f.dataset.fallback='true';if(canvas)canvas.hidden=true;

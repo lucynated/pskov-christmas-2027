@@ -1,13 +1,20 @@
-# Изображения и шрифты
+# Фотографии и иллюстрации
 
-Иллюстрации `pskov.webp`, `christmas.webp`, `izborsk.webp`, `crafts.webp` созданы специально для этого путеводителя встроенным инструментом генерации изображений OpenAI. `hero.jpg` — ранее созданная иллюстрация той же поездки. Это художественные образы, а не документальные фотографии, точные архитектурные реконструкции или изображения подтверждённых экспонатов. Подписи в интерфейсе обозначают это. Чужие фотографии, логотипы и изображения из стоков не использовались. Тексты запросов сохранены в ARTWORK-PROMPTS.json.
+В альбомах и карточках остановок использованы восемь зимних фотографий с Wikimedia Commons. Файлы приведены без изменений в доступном на Wikimedia размере. В карточках видимая область зависит от размера экрана. В альбоме снимки показаны целиком. Условия каждой лицензии действуют для соответствующего снимка.
 
-Морозный орнамент `frost.svg` нарисован кодом для этого сайта. Unbounded и Golos Text распространяются по SIL Open Font License 1.1; полные лицензии находятся в корне проекта. Шрифты встроены локально, обращения к Google Fonts нет.
+- [Кремль вид с реки](https://commons.wikimedia.org/wiki/File:Кремль_вид_с_реки.jpg) · Andreykokin · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · `view-river.jpg`
+- [Псковский кремль вид снаружи на собор](https://commons.wikimedia.org/wiki/File:Псковский_кремль_вид_снаружи_на_собор.jpg) · Andreykokin · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · `view-evening.jpg`
+- [Талавская башня вид со двора](https://commons.wikimedia.org/wiki/File:Талавская_башня_вид_со_двора.jpg) · Andreykokin · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · `view-izborsk.jpg`
+- [Довмонтов город вечер](https://commons.wikimedia.org/wiki/File:Довмонтов_город_вечер.jpg) · Andreykokin · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · `view-dovmont.jpg`
+- [Kremlin of Pskov from a bridge 04](https://commons.wikimedia.org/wiki/File:Kremlin_of_Pskov_from_a_bridge_04.jpg) · BKDRF · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · `view-bridge.jpg`
+- [Псков. Башня Довмонтова. Январь 2023 года](https://commons.wikimedia.org/wiki/File:Псков._Башня_Довмонтова._Январь_2023_года.jpg) · Tatyana Synchikova · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · `view-krom.jpg`
+- [KRom 06](https://commons.wikimedia.org/wiki/File:KRom_06.jpg) · Wikingenge · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · `view-night.jpg`
+- [Izborsk 07](https://commons.wikimedia.org/wiki/File:Izborsk_07.jpg) · Wikingenge · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · `view-walls.jpg`
 
-## Updated visual identity
+Пейзажи на обложке и изображения с пометкой «Иллюстрация» созданы для путеводителя с помощью генерации изображений OpenAI. Это художественные образы. Состав ярмарки и экспонаты выставок следует уточнить по официальным источникам.
 
-User-supplied pskov-crystal-ST-Bilibin bundle: crystal figures, three day colors and AI-generated frost backgrounds. Interactive figures bundle Three.js; see THREE-LICENSE.txt. ST-Bilibin by Alexander Stan Shimanov is unchanged; author and use terms: https://shimanov.pro/st-bilibin (also ST-Bilibin-README.txt). All landing-page text uses ST-Bilibin.
+## Персонажи и оформление
 
-## Открытки и иней
+В медальоне и на открытках используются три исходных рисунка путешественников из pskov-travelers. Оборот медальона и навигация по дням используют хрустальные фигурки из pskov-crystal-ST-Bilibin. Оттуда же взяты гирлянда, фон и шрифт. Узоры инея предоставлены в pskov-frost. Для вращения игрушек используется Three.js, см. THREE-LICENSE.txt.
 
-Из набора pskov-travelers взяты три прозрачные открытки и автономный компонент путешественников на Three.js. Из набора pskov-frost взяты веточка, разделитель и два угловых узора. Открытки — стилизованные иллюстрации. В объёмной сцене пара движется между миниатюрами, а на открытках позы и детали меняются в зависимости от дня. Лицензия Three.js приведена в THREE-LICENSE.txt.
+Шрифт [ST-Bilibin](https://shimanov.pro/st-bilibin) Александра Стана Шиманова используется без изменений. См. ST-Bilibin-README.txt.
