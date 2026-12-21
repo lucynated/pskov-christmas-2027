@@ -515,11 +515,11 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
 <link rel="stylesheet" href="polish.css?v=fb6d4ec0349c">
 <link rel="stylesheet" href="journey.css?v=6a52fb314647">
 <meta name="referrer" content="no-referrer">
-<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="pair.css?v=aa0a0915fa27"><link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="pair.css?v=46beff96b7e1"><link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <a class="skip" href="#planner">К расписанию</a>
-<header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span class="star" aria-hidden="true">✧</span><span>ПСКОВСКАЯ ЗЕМЛЯ<small>ЗИМНИЙ ПУТЕВОДИТЕЛЬ</small></span></a><nav class="toplinks" aria-label="Разделы"><a href="#overview">Три дня</a><a href="#food">Ужины</a><a href="#prep">Перед дорогой</a><button data-book>Наш выбор</button><button data-way>В пути</button><button data-identity aria-label="Мой персонаж"></button><button class="atmosphere" id="snow-toggle" aria-pressed="true" aria-label="Снег: включить или выключить анимацию"><span></span>Снег</button></nav></div></header>
+<header class="header" tabindex="-1"><div class="wrap header-inner"><a class="brand" href="#top"><span class="star" aria-hidden="true">✧</span><span>ПСКОВСКАЯ ЗЕМЛЯ<small>ЗИМНИЙ ПУТЕВОДИТЕЛЬ</small></span></a><nav class="toplinks" aria-label="Разделы"><a href="#overview">Три дня</a><a href="#food">Ужины</a><a href="#prep">Перед дорогой</a><button data-book>Наш выбор</button><button data-way>В пути</button><button data-identity aria-label="Мой персонаж"></button><button class="atmosphere" id="snow-toggle" aria-pressed="true" aria-label="Снег: включить или выключить анимацию"><span></span>Снег</button></nav></div></header>
 <main>
 <section class="hero identity-hero" id="top" aria-labelledby="hero-title" data-scene="0">
   <div class="hero-bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -606,12 +606,36 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
  <p class="eyebrow">Псков · 6–8 января</p><h2 id="who-heading">Кто вы?</h2>
  <p>Выберите своего героя. Он запомнит ваши ответы.</p>
  <div id="portraits"></div>
- <p class="join-note">Сначала каждый выбирает сам. Ответы откроются после двух «Готово» за день. Комментарии видны сразу.</p>
+ <p class="join-note">На втором телефоне выберите другого героя.</p>
+</dialog>
+<dialog id="story" class="pair-dialog" aria-labelledby="story-title">
+ <div class="tale-scroll">
+  <div class="tale-sky" aria-hidden="true">
+   <svg class="tale-star" viewBox="0 0 100 100" fill="none">
+    <defs><linearGradient id="starlight" x1="0" y1="0" x2=".85" y2="1"><stop stop-color="#fffde9"/><stop offset=".48" stop-color="#ffe5a2"/><stop offset="1" stop-color="#f2ad58"/></linearGradient></defs>
+    <circle cx="50" cy="50" r="34" stroke="#ffe0a4" stroke-opacity=".65" stroke-dasharray="1 4"/>
+    <path fill="url(#starlight)" stroke="#fff2ce" stroke-width="1" d="M50 1 56 36 78 22 64 44 99 50 64 56 78 78 56 64 50 99 44 64 22 78 36 56 1 50 36 44 22 22 44 36Z"/>
+    <path fill="#fffbea" d="M50 1 50 50 44 36ZM99 50H50L64 44ZM50 99V50L56 64ZM1 50H50L36 56Z"/>
+    <path fill="#d98e3e" d="M50 35 63 50 50 65 37 50Z"/><path fill="#fffbe7" d="M50 39 59 50 50 61 41 50Z"/>
+   </svg>
+  </div>
+  <h2 id="story-title" tabindex="-1" autofocus>Звезда над Кромом</h2>
+  <div class="tale-copy">
+   <p id="tale-once"></p>
+   <p id="tale-question"></p>
+   <p>— Отметь сердечком маршрут или загляни в раздел <em>«Места»</em> и выбери, куда хочется. Твой выбор я укрою снегом, а комментарии сразу передам <span id="tale-friend"></span>.</p>
+   <p>— А когда растает снег?</p>
+   <p>— Когда вы оба нажмёте <em>«Готово»</em> за этот день. Тогда в разделе <em>«Наш выбор»</em> один из вас предложит план, а другой его подтвердит.</p>
+   <p class="tale-end">И засветится ваша дорога в разделе <em>«В пути»</em>.</p>
+  </div>
+ </div>
+ <div class="tale-acts"><button type="button" id="story-start" class="gilt">Начать путешествие</button></div>
 </dialog>
 <dialog id="book" class="pair-dialog" aria-labelledby="book-heading">
  <button class="dismiss" aria-label="Закрыть" data-dismiss>×</button>
  <p class="eyebrow">6–8 января 2027</p><h2 id="book-heading">Наш выбор</h2>
  <div class="pair-line"><button data-identity></button><button data-invite>Ссылка для двоих</button></div>
+ <button type="button" data-story class="read-again" aria-haspopup="dialog">Перечитать сказку</button>
  <p id="pair-access">Откройте одну ссылку на обоих телефонах. По ней можно сменить героя и изменить ответы.</p>
  <div id="invite-area" hidden><label>Общая ссылка<input readonly type="text" autocomplete="off" spellcheck="false"></label><p role="status"></p></div>
  <p data-status role="status"></p><div id="book-content"></div>
@@ -643,7 +667,7 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
  <h2 id="ride-heading">План на день</h2>
  <div id="ride-content"></div>
 </dialog>
-<script src="pair.js?v=2531bb83528f"></script>
+<script src="pair.js?v=c4539b45677a"></script>
 <script src="calendar.js?v=34ff0cb5a04f"></script>
 <script src="app.js?v=30f4bf317b39"></script>
 <script defer src="figures.js?v=e3c93a458fab"></script>

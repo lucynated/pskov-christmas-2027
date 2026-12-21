@@ -202,7 +202,7 @@ function renderBook(){
 
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const persist=()=>write(namespace+':data',cache);
-let syncing=false,again=false,timer,ready=false,failed=false,api,shared={},applying=false,reply,journeyDay,chosenProfile=false;
+let syncing=false,again=false,timer,ready=false,failed=false,api,shared={},applying=false,reply,journeyDay;
 const changed=()=>Object.keys(pending).length>0;
 function mark(who,field,value){
  const id=ids(who,field);if(same(get(who,field),value))return;
@@ -291,7 +291,7 @@ function restore(){
   api.renderAll();api.view(today>=0?today:api.state.day);
   shared=sharedState();
  }finally{applying=false}
- render();if(moscow().i>=0&&!document.querySelector('dialog[open]'))openRide()
+ render();
 }
 function modal(id){
  const el=$('#'+id);if(!el.open){el.showModal();el.scrollTop=0}
@@ -588,6 +588,40 @@ async function share(){
  try{await navigator.clipboard.writeText(invite);label.textContent='Ссылка на GitHub скопирована. Отправьте её второму путешественнику.'}
  catch{field.focus();field.select();label.textContent='Скопируйте ссылку и отправьте её второму путешественнику.'}
 }
+const storyKey=()=>namespace+':story-read:'+me;
+function atCover(){
+ if(location.hash&&!tokenHash.test(location.hash)){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ }
+ window.scrollTo({top:0,left:0,behavior:'instant'});
+}
+function tellStory(){
+ const girl=me==='a';
+ const tale=$('#story');
+ $('#tale-once').textContent='В Сочельник '+(girl?'девочке':'мальчику')+' на варежку упала звезда. В одном её лучике сияли купола, в другом шумела ярмарка.';
+ $('#tale-question').textContent='— Как же нам выбрать одну дорогу на двоих? — '+(girl?'спросила девочка.':'спросил мальчик.');
+ $('#tale-friend').textContent=girl?'мальчику':'девочке';
+ dismiss($('#book'));dismiss($('#identify'));
+ atCover();
+ modal('story');
+ tale.querySelector('.tale-scroll').scrollTop=0;
+ $('#story-title').focus({preventScroll:true});
+}
+function startFromCover(){
+ const tale=$('#story');
+ if(!tale.open||tale.classList.contains('is-leaving'))return;
+ write(storyKey(),true);
+ atCover();
+ const finish=()=>{
+  dismiss(tale);tale.classList.remove('is-leaving');
+  document.documentElement.classList.remove('visiting');
+  $('.header').focus({preventScroll:true});
+  atCover();
+ };
+ if(quiet()||!tale.animate){finish();return}
+ tale.classList.add('is-leaving');
+ tale.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-8px)'}],{duration:245,easing:'ease-in'}).finished.then(finish,finish)
+}
 function showEntry(){
  identity();modal('identify')
 }
@@ -596,6 +630,8 @@ window.connectTrip=bindings=>{
  if('IntersectionObserver' in window)new IntersectionObserver(([e])=>document.body.classList.toggle('past-cover',!e.isIntersecting)).observe($('.header'));
  $('#portraits').innerHTML=people.map(p=>'<button data-person="'+p+'">'+'<img class="greeter" src="'+(p==='a'?'hello-girl':'hello')+'.svg" width="184" height="256" alt=""><strong>'+names[p]+'</strong><small>Выбрать</small></button>').join('');
  $('#identify').addEventListener('cancel',e=>{if(!me)e.preventDefault()});
+ $('#story').addEventListener('cancel',e=>{e.preventDefault();startFromCover()});
+ $('#story-start').addEventListener('click',startFromCover);
  $('#reply-form').addEventListener('submit',e=>{e.preventDefault();saveReply()});
  $('#reply-form').addEventListener('input',()=>{$('#words').setCustomValidity('');if(reply)write(reply.key,response())});
  $('#reply').addEventListener('close',()=>$('#words').setCustomValidity(''));
@@ -608,7 +644,7 @@ window.connectTrip=bindings=>{
  if(d.person){
   if(changed()&&me&&me!==d.person){$('.join-note').textContent='Дождитесь сохранения на этом телефоне, затем смените героя.';sync();return}
   const prev=me;
-  me=d.person;chosenProfile=true;write(namespace+':me',me);
+  me=d.person;write(namespace+':me',me);
   if(prev!==me){
    ready=false;
    for(const key of Object.keys(rows))if(!key.startsWith('both:')&&!key.endsWith(':profile'))delete rows[key];
@@ -616,9 +652,9 @@ window.connectTrip=bindings=>{
    api.state.moods=api.data.days.map(d=>d.default);api.state.edits={};api.state.dinners=['later','later'];api.state.puppet=true;
    mode.fill('routes');
   }
-  mark(me,'profile',true);dismiss($('#identify'));restore();
-  document.documentElement.classList.remove('visiting');if(moscow().i<0)scrollToEl($('#planner'),true);
-  sync();return
+  mark(me,'profile',true);restore();
+  document.documentElement.classList.remove('visiting');
+  tellStory();sync();return
  }
  if(!me)return;
  if('restaurant' in d){
@@ -629,6 +665,7 @@ window.connectTrip=bindings=>{
   }
   if('identity' in d){dismiss($('#book'));showEntry();return}
  if('book' in d){dismiss($('#ride'));renderBook();status();modal('book');sync();return}
+ if('story' in d){tellStory();return}
  if('invite' in d){share();return}
  if('way' in d){openRide();return}
  if('rideDay' in d){openRide(+d.rideDay);return}
@@ -665,7 +702,14 @@ if(t.id==='erase'){saveReply(true);return}
  $('#decide').addEventListener('close',()=>{decision=null});
 
  applyShared();window.onScheduleSave=onSave;
- if(me){restore();document.documentElement.classList.remove('visiting');if(!location.hash&&moscow().i<0)scrollToEl($('#planner'),true)}
+ if(!location.hash||incoming){
+  try{history.scrollRestoration='manual'}catch{}
+  atCover()
+ }
+ if(me){
+  restore();document.documentElement.classList.remove('visiting');
+  if(!read(storyKey(),false))tellStory();
+ }
  else showEntry();
  sync();
  window.addEventListener('online',sync);window.addEventListener('offline',status);

@@ -1,7 +1,7 @@
 'use strict';
 const BASE = new URL('./', self.location.href).pathname;
 const PREFIX = 'pskov-2027-guide:' + BASE + ':';
-const CACHE = PREFIX + 'f8935f347c0d';
+const CACHE = PREFIX + '39285149377a';
 const SHELL = BASE + 'index.html';
 const PAGES = new Set([BASE, SHELL]);
 const CODE = ["app.js", "calendar.js", "enhancements.css", "figures.js", "identity.css", "identity.js", "journey.css", "journey.js", "motion.js", "pair.css", "pair.js", "polish.css"].map(name => BASE + name);
@@ -144,4 +144,3 @@ self.addEventListener('fetch', event => {
     return copy || final || Response.error();
   })());
 });
-

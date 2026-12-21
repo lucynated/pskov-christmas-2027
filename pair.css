@@ -341,3 +341,48 @@
  .mine .heartmark{animation:dialog-in .28s ease-out}
 }
 @media print{.place-inline,#decide,#again,#point{display:none!important}}
+
+/* The Christmas star opens the guide, with a scrollable page on short screens. */
+@media screen{
+ #story{--paper-edge:clamp(20px,5vw,42px);width:min(560px,calc(100% - 24px));padding:0;max-height:92vh;max-height:min(92dvh,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 18px));color:#fff9f0;border-color:#efd6a792;background:radial-gradient(ellipse at 50% 6%,#21528255,transparent 70%),linear-gradient(166deg,#123760,#0b254b 75%,#0a2042);overflow:hidden;box-shadow:inset 0 0 0 5px #d5f3ff0a,inset 0 0 0 6px #ecd39634,0 25px 90px #010e29bb}
+ #story[open]{display:flex;flex-direction:column}
+ #story .tale-scroll{position:relative;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#adccdf88 transparent;scrollbar-width:thin;padding-bottom:8px}
+ .tale-sky{width:100%;display:grid;place-items:center;height:clamp(72px,13vh,120px);background:radial-gradient(ellipse at 50% 40%,#fac67930,transparent 53%),linear-gradient(#09265340,#12325950 70%,#103059),url('assets/hero.jpg') center 46%/cover;mask-image:linear-gradient(#000 66%,transparent 100%);-webkit-mask-image:linear-gradient(#000 66%,transparent 100%)}
+ .tale-star{width:clamp(54px,9vh,80px);height:auto;filter:drop-shadow(0 0 8px #ffc97790) drop-shadow(0 0 22px #ffe0a560)}
+ #story #story-title{font-size:clamp(25px,6.4vw,37px);line-height:1.2;padding:0 12px;margin:0 0 16px;color:#ffe6b8;text-align:center;letter-spacing:0;outline:none}
+ #story .tale-copy{padding:0 var(--paper-edge)}
+ #story .tale-copy p{font-size:clamp(17px,2.4vw,20px);line-height:1.42;color:#eef6ff;margin:0;text-wrap:pretty}
+ #story .tale-copy p+p{margin-top:.62em}
+ #story .tale-copy em,.tale-copy .tale-end{color:#ffe1a5}
+ #story .tale-copy #tale-once:first-letter{font-size:1.37em;line-height:1;color:#ffdf9e}
+ #story .tale-copy p.tale-end{color:#fff3d8}
+ .tale-acts{flex:none;display:flex;justify-content:center;align-items:center;padding:14px var(--paper-edge) 26px;background:linear-gradient(180deg,transparent,#061c3926)}
+ #story-start{min-width:64%;font-size:clamp(17px,4.8vw,20px);min-height:48px;touch-action:manipulation}
+ #book .read-again{display:flex;align-items:center;gap:8px;color:#ffe0a5;font-size:17px;min-height:44px}
+ #book .read-again::before{content:"";width:17px;height:17px;background:#ffd795;clip-path:polygon(50% 0%,61% 37%,85% 15%,65% 40%,100% 50%,65% 60%,85% 85%,60% 65%,50% 100%,40% 65%,15% 85%,35% 60%,0 50%,35% 40%,15% 15%,40% 35%)}
+ #story.is-leaving::backdrop{opacity:0;transition:opacity .25s ease}
+ .header:focus{outline:none}
+}
+@media screen and (max-width:540px){
+ #story .tale-sky{height:clamp(60px,10dvh,86px)}
+ #story .tale-star{width:clamp(48px,7.8dvh,65px)}
+ #story #story-title{margin-bottom:12px}
+ #story .tale-copy p{font-size:clamp(17px,4.6vw,19px);line-height:1.38}
+ #story .tale-copy p+p{margin-top:.5em}
+ .tale-acts{padding:9px 20px 21px}
+ #story-start{width:100%;padding:8px 12px}
+}
+@media screen and (max-height:600px){
+ #story .tale-sky{height:52px}
+ #story .tale-star{width:40px}
+ #story #story-title{font-size:24px;margin-bottom:10px}
+ #story .tale-copy p{font-size:17px}
+ .tale-acts{padding:6px 16px 17px}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ #story[open]{animation:tale-open .44s cubic-bezier(.2,.75,.2,1)}
+ #story[open] .tale-star{animation:tale-glow 3.9s ease-in-out infinite alternate}
+}
+@keyframes tale-open{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes tale-glow{from{opacity:.84;transform:scale(.94)}to{opacity:1;transform:scale(1.03)}}
+@media print{#story,.read-again{display:none!important}}
