@@ -1,4 +1,4 @@
-/* The sky and its two frosted corners stay continuous on long days, including iOS. */
+/* A continuous blue sky without texture or ornamental background layers. */
 :root{
  --section-night:#09244b;
  --pskov-06:#134274;--pskov-07:#771f42;--pskov-08:#064e50;
@@ -7,43 +7,22 @@
 }
 @media screen{
  html{scroll-behavior:smooth;scroll-padding-top:24px;background-color:var(--section-night)}
- body{
-  background:var(--section-night);overflow-x:clip;isolation:isolate;
-  --pane:url("assets/frost-desktop.webp")
- }
- body::before,body::after{
-  content:"";position:fixed;inset:0;pointer-events:none;z-index:-2
- }
+ body{background:var(--section-night);overflow-x:clip;isolation:isolate}
  body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-2;
   background:
-   url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='668' height='590' viewBox='0 0 668 590'%3E%3Cg fill='%23ffefd0' opacity='.58'%3E%3Cpath d='M56 127q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6m459 302q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5'%2F%3E%3Ccircle cx='66' cy='124' r='.95'%2F%3E%3Ccircle cx='83' cy='161' r='.8'%2F%3E%3Ccircle cx='345' cy='73' r='.9'%2F%3E%3Ccircle cx='327' cy='115' r='.6'%2F%3E%3Ccircle cx='585' cy='205' r='1.15'%2F%3E%3Ccircle cx='130' cy='496' r='.9'%2F%3E%3Ccircle cx='303' cy='288' r='.95'%2F%3E%3Ccircle cx='222' cy='355' r='.8'%2F%3E%3Ccircle cx='523' cy='452' r='.75'%2F%3E%3Ccircle cx='203' cy='478' r='.7'%2F%3E%3Ccircle cx='478' cy='183' r='.7'%2F%3E%3Ccircle cx='382' cy='488' r='.9'%2F%3E%3Ccircle cx='21' cy='327' r='1.1'%2F%3E%3Ccircle cx='604' cy='558' r='.8'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/668px 590px,
-   radial-gradient(ellipse 57% 63% at -8% 69%,#00cddd65 0%,#019ccb32 46%,transparent 92%),
-   radial-gradient(ellipse 52% 62% at 105% 18%,#2bbaff6b,#3374ef52 46%,transparent 91%),
-   radial-gradient(ellipse 73% 70% at 80% 116%,#6748b690,transparent 92%),
-   linear-gradient(135deg,#143c78 0%,#061b43 41%,#0b315f 78%,#0c2450)
+   radial-gradient(ellipse 62% 76% at -8% 66%,#14aacb38,transparent 87%),
+   radial-gradient(ellipse 57% 68% at 106% 19%,#3888ee40,transparent 89%),
+   radial-gradient(ellipse 72% 66% at 83% 115%,#2849a83d,transparent 88%),
+   linear-gradient(135deg,#124d78 0%,#081e46 43%,#0d315f 78%,#11556a)
  }
- body::after{
-  z-index:-1;
-  background:var(--pane) center/100% 100% no-repeat;
-  mix-blend-mode:screen;filter:contrast(1.35);opacity:.42
- }
- @media (orientation:portrait){body{--pane:url("assets/frost-mobile.webp")}}
+ body::after{content:none;display:none}
  .overview,.planner,.sources{background:transparent}
  .overview{margin-top:-1px}
  .planner{border:0;border-radius:0;box-shadow:none;padding-top:50px}
  .section-head .eyebrow,.source-book .eyebrow{color:#ffe0a8}
  .overview-note,.device-mode,.footer,.section-head>p,.source-book .source-item small{color:#d5e7fa}
  .route-kicker,.day-heading>p{color:#e1efff}
- .daytabs{background:#071d42d9;border-color:#bce4ff63}
- .day-cards .day-card[data-open-day],.daytabs .daytab[data-tab]{
-  background:
-   radial-gradient(ellipse 90% 58% at 52% 32%,var(--gleam),transparent 92%),
-   linear-gradient(148deg,#ffffff13,transparent 52%,#0615346e),var(--pskov-day)
- }
- .day-card[data-open-day="0"],.daytab[data-tab="0"]{--gleam:#52c3fe66}
- .day-card[data-open-day="1"],.daytab[data-tab="1"]{--gleam:#ff998a55}
- .day-card[data-open-day="2"],.daytab[data-tab="2"]{--gleam:#3bdfbc58}
- .daytabs .daytab[data-tab]{background-size:100% 180%;background-position:center bottom}
  .daytab .num,.day-cards .day-card .day-number{color:#ffe1ac!important}
  .day-aside{background:radial-gradient(ellipse at 100% 0%,#8ad7ff35,transparent 58%),linear-gradient(140deg,#205482d9,#133562e0 58%,#124663d6)}
  /* Separate colour washes gently reveal the same sky beneath their transparent ends. */
@@ -70,11 +49,7 @@
    radial-gradient(ellipse at 12% 24%,#f6fcff 0%,transparent 61%),
    linear-gradient(125deg,#c4e4ff,#b1def9 60%,#dceaff)
  }
- .prep .wrap:before{
-  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.72;
-  background:var(--rime-right) right top/min(46%,460px) auto no-repeat,
-             var(--rime-left) left bottom/min(39%,400px) auto no-repeat
- }
+ .prep .wrap:before{content:none;display:none}
  .prep h2{color:#21495b}
  .prep-intro,.prep .progress-text,.prep .checkitem p{color:#214d6c}
  .prep .eyebrow,.prep .checkitem a{color:#18486c}
