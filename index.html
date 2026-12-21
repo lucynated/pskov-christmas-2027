@@ -510,8 +510,9 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
 @media(max-width:580px){.departure-brief{margin-bottom:30px}.departure-brief .morning-times{grid-template-columns:1fr;gap:12px}.morning-times li{display:grid;grid-template-columns:62px 1fr;gap:13px}.morning-times b{font-size:14px}.departure-brief p{font-size:14px;min-width:0}}
 @media print{.departure-brief{border:1px solid #bbb;background:none;box-shadow:none;margin:12pt 0;padding:10pt;break-inside:avoid}.departure-brief .morning-times{grid-template-columns:1fr;margin:8pt 0;gap:3pt}.morning-times li{display:grid;grid-template-columns:45pt 1fr;gap:10pt;font-size:10pt;color:#222}.morning-times b{font:600 10pt var(--sans);color:#111}.departure-brief p,.departure-brief p strong{font-size:10pt;color:#222}}
 </style>
-<link rel="stylesheet" href="enhancements.css?v=20261221-3">
-<link rel="stylesheet" href="identity.css?v=20261221-3">
+<link rel="stylesheet" href="enhancements.css?v=20261221-4">
+<link rel="stylesheet" href="identity.css?v=20261221-4">
+<link rel="stylesheet" href="polish.css?v=20261221-4">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 <body>
@@ -539,8 +540,9 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
 <dialog class="site-dialog" id="reminder-dialog" aria-labelledby="reminder-heading"><button class="dialog-close" data-close="reminder-dialog" aria-label="Закрыть">×</button><p class="art-tag">Напоминание через ваш календарь</p><h2 id="reminder-heading">Не пропустить момент</h2><p>Скачайте событие и добавьте его в календарь телефона или компьютера. Календарь сможет напомнить и при закрытой странице — если у него включены уведомления.</p><form id="reminder-form"><div class="reminder-fields"><label class="wide">О чём напомнить<input id="reminder-title" maxlength="180" required></label><label>Дата<input id="reminder-date" type="date" min="2027-01-05" max="2027-01-08" required></label><label>Время по Москве<input id="reminder-time" type="time" required></label><label class="wide">Напомнить заранее<select id="reminder-minutes"><option value="0">В момент начала</option><option value="15">За 15 минут</option><option value="30" selected>За 30 минут</option><option value="60">За час</option><option value="1440">За сутки</option></select></label></div><p class="privacy-note">Часовой пояс события — Москва, UTC+3. После добавления проверьте, что календарь сохранил напоминание: некоторые приложения импортируют его без сигнала.</p><p class="dialog-status" id="reminder-error" role="alert" hidden></p><p class="dialog-status" id="reminder-result" role="status" hidden></p><div class="dialog-actions"><button type="submit" id="download-ics">Скачать событие .ics</button><button type="button" class="secondary" data-close="reminder-dialog">Закрыть</button></div></form></dialog>
 
 <script src="calendar.js"></script>
-<script src="app.js?v=20261221-3"></script>
+<script src="app.js?v=20261221-4"></script>
 <script defer src="figures.js"></script>
-<script defer src="identity.js?v=20261221-3"></script>
+<script defer src="identity.js?v=20261221-4"></script>
+<script defer src="motion.js?v=20261221-4"></script>
 </body>
 </html>

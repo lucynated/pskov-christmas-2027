@@ -120,24 +120,43 @@ function departureHTML(i){
 }
 function departureText(){if(!DATA.departure)return '';const d=DATA.departure;return '\nНАКАНУНЕ И УТРО ВЫЕЗДА\n'+d.eve+'\n'+d.morning.map(([time,text])=>time+' — '+text).join('\n')+'\n'+d.note+'\n'+d.arrival+'\n'+d.delay+'\n';}
 
-function renderDay(i){
+const dayMotionPreference=matchMedia('(prefers-reduced-motion: reduce)'),dayAnimations=new Map();
+function cancelDayAnimation(panel){const animation=dayAnimations.get(panel);if(animation){animation.cancel();dayAnimations.delete(panel);}}
+function animateDay(panel){
+ cancelDayAnimation(panel);
+ if(panel.hidden||dayMotionPreference.matches||typeof panel.animate!=='function')return;
+ const animation=panel.animate([{opacity:.35,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:280,easing:'cubic-bezier(.22,1,.36,1)'});
+ dayAnimations.set(panel,animation);
+ animation.finished.then(()=>{if(dayAnimations.get(panel)===animation)dayAnimations.delete(panel);},()=>{});
+}
+dayMotionPreference.addEventListener('change',e=>{if(e.matches)for(const panel of [...dayAnimations.keys()])cancelDayAnimation(panel);});
+window.addEventListener('beforeprint',()=>{for(const panel of [...dayAnimations.keys()])cancelDayAnimation(panel);},{capture:true});
+function renderDay(i,{animate=false}={}){
  const panel=document.getElementById(`panel-${i}`),d=DATA.days[i],v=variant(i),sc=schedule(i),c=config(i),opened=new Set([...panel.querySelectorAll('.stop details[open]')].map(e=>e.closest('.stop').dataset.key));
+ cancelDayAnimation(panel);
  const symbols=[["<svg viewBox=\"0 0 24 24\"><path d=\"M4 20V8h4v3h3V5h3v6h3V8h3v12H4Z\"/><path d=\"M10 20v-5h4v5M12.5 5V2\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"M4 9h13v8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V9Z\"/><path d=\"M17 10h2a3 3 0 1 1 0 6h-2M7 3v3M12 2v4\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"M20 15a9 9 0 0 1-11-11A9 9 0 1 0 20 15Z\"/><path d=\"m17 3 .5 1.5L19 5l-1.5.5L17 7l-.5-1.5L15 5l1.5-.5L17 3Z\"/></svg>"], ["<svg viewBox=\"0 0 24 24\"><path d=\"m12 2 2.5 6 6.5-1-4 5 4 5-6.5-1-2.5 6-2.5-6-6.5 1 4-5-4-5 6.5 1L12 2Z\"/><circle cx=\"12\" cy=\"12\" r=\"2\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"m12 3 9 9-9 9-9-9 9-9Z\"/><path d=\"m12 8 4 4-4 4-4-4 4-4ZM4 4l2 2m12 12 2 2M20 4l-2 2M6 18l-2 2\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"M20 5a5 5 0 0 0-8 2 5 5 0 0 0-8-2C-.5 10 6 16 12 21c6-5 12.5-11 8-16Z\"/></svg>"], ["<svg viewBox=\"0 0 24 24\"><path d=\"M3 20V6h3v3h3V6h3v14M12 11h4V6h5v14H3M6 20v-5h3v5M16 20v-5h3v5\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"M3 17h18M5 21h14M7 17a5 5 0 0 1 10 0M12 3v4M3 9l3 2M21 9l-3 2\"/></svg>", "<svg viewBox=\"0 0 24 24\"><path d=\"m3 11 9-8 9 8M5 9v12h14V9M10 21v-7h4v7\"/></svg>"]][i];
  panel.innerHTML=`<div class="day-heading"><div><h3>${esc(d.title)}</h3><p>${esc(d.subtitle)}</p><p class="print-only">${esc(d.date)} · ${esc(d.weekday)} · ${esc(v.name)}</p></div><span class="pill">${esc(d.date)} · ${esc(d.weekday)}</span></div><div class="moods" aria-label="Настроение на ${esc(d.date)}">${d.variants.map((m,n)=>`<button class="mood" data-mood="${m.id}" data-day="${i}" aria-pressed="${m.id===v.id}"><span class="mood-icon" aria-hidden="true">${symbols[n]}</span><span class="selected" aria-hidden="true"></span><strong>${esc(m.name)}</strong><small>${esc(m.tagline)}</small></button>`).join('')}</div><div class="scenario"><p>${esc(scenarioDescription(i))}</p></div>${departureHTML(i)}<div class="planning-grid"><div class="day-main"><div class="toolbar interactive"><div class="toolbar-actions"><button class="edit-toggle" data-edit aria-pressed="${state.edit}">${state.edit?'Готово ✓':'Настроить день'}</button><button data-expand="${i}">Все подробности</button>${state.edit?`<button data-reset="${i}">Сбросить правки</button>`:''}</div>${state.edit?`<label class="timefield">Начало дня <input type="time" min="05:00" max="14:00" step="300" value="${clock(c.start)}" data-start="${i}"></label>`:''}</div>${state.edit?'<p class="edit-help">Перетаскивайте остановки или двигайте стрелками. Дорога, переходы и фиксированный сеанс остаются опорными точками. Меняйте минуты — следующие часы пересчитаются.</p>':''}${specialHTML(i)}<div class="warnings" aria-live="polite">${sc.warnings.map(x=>`<div class="warning">${esc(x)}</div>`).join('')}</div><div class="timeline" id="events-${i}">${sc.rows.map(s=>eventHTML(i,s)).join('')}</div>${c.excluded.length?`<div class="removed"><p>Убрано из этого сценария. Можно вернуть:</p>${c.excluded.map(key=>`<button data-restore="${esc(key)}" data-day="${i}">+ ${esc(DATA.events[key==='show'&&!state.puppet?'tiles':key].title)}</button>`).join('')}</div>`:''}<p class="legend">Время — ориентир для вашего маршрута, кроме объявленного начала вертепа. Дороги рассчитаны с запасом, без данных о пробках. На прогулки влияет погода.</p>${i===1&&!state.puppet&&v.id==='craft'?'<p class="repeat-note">Изразцы уже выбраны на 6 января. Чтобы не повторяться, можно <button data-quiet>переключиться на тихий день</button> или убрать повторную остановку.</p>':''}</div><aside class="day-aside" aria-label="Итог дня"><div><p class="eyebrow">ВАШ ДЕНЬ</p><h3>${esc(v.name)}</h3><div class="stats"><div class="stat"><b>${clock(sc.end)}</b><small>${i===2?'ожидаемое прибытие':'окончание плана'}</small></div><div class="stat"><b>${sc.rows.length}</b><small>остановок и переездов</small></div></div><p class="side-notice">На улице ≈ ${durationText(sc.outdoor)}.<br>${i===0?(state.puppet?'Вертеп остаётся в 16:00.':'Изразцы вместо спектакля.'):i===1?'Окно праздника можно сдвинуть.':'Дорога домой — с остановками.'}</p></div><div class="sunset">Основные прогулки — до 16:00<div class="daylight" aria-hidden="true"></div><div class="sun-label"><span>дневной свет</span><span>закат ≈ 16:40</span></div><p class="aside-foot">${i===0?'Меньше сил после дороги? Выберите мягкий сценарий.':i===1?'Точную программу народного праздника проверьте перед поездкой.':'Время прибытия зависит от дороги; это ориентир, а не обещание.'}</p></div><ol class="mini-route">${sc.rows.map(s=>`<li><span>${clock(s.start)}</span><a href="#stop-${i}-${esc(s.key)}" data-jump="${esc(s.key)}" data-day="${i}">${esc(item(i,s).title)}</a></li>`).join('')}</ol><button class="next-day" data-next="${i===2?'prep':i+1}">${i===2?'К подготовке и заметкам':'Следующий день'} <span aria-hidden="true">↗</span></button></aside></div>`;
  panel.querySelectorAll('.stop').forEach(el=>{if(opened.has(el.dataset.key))el.querySelector('details').open=true;});
  decorateDay(i);
+ if(animate)animateDay(panel);
 }
 function renderAll(){DATA.days.forEach((_,i)=>renderDay(i));syncMeals();}
-function showDay(i,{focus=false,scroll=false}={}){
+function showDay(i,{focus=false,scroll=false,animate=true}={}){
+ const changed=i!==state.day,oldPanel=document.getElementById(`panel-${state.day}`),tabs=document.querySelector('.daytabs'),tabHeight=tabs.getBoundingClientRect().height;
+ const returnToHeading=changed&&oldPanel.getBoundingClientRect().top<tabHeight+24;
+ cancelDayAnimation(oldPanel);
  state.day=i;renderDay(i);
  document.querySelectorAll('[role=tab]').forEach((el,n)=>{el.setAttribute('aria-selected',String(n===i));el.tabIndex=n===i?0:-1;});
  document.querySelectorAll('.day-panel').forEach((el,n)=>el.hidden=n!==i);
- if(focus)document.getElementById(`tab-${i}`).focus();
- if(scroll)document.getElementById('planner').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+ const panel=document.getElementById(`panel-${i}`),behavior=dayMotionPreference.matches?'auto':'smooth';
+ if(focus)document.getElementById(`tab-${i}`).focus({preventScroll:true});
+ if(scroll)document.getElementById('planner').scrollIntoView({behavior});
+ else if(returnToHeading)window.scrollTo({top:Math.max(0,window.scrollY+panel.getBoundingClientRect().top-tabHeight-24),behavior});
+ if(animate&&changed)animateDay(panel);
  save();
 }
-function setMood(i,id){state.moods[i]=id;renderDay(i);save();document.querySelector(`#panel-${i} [data-mood="${id}"]`)?.focus({preventScroll:true});notify(`${DATA.days[i].date}: ${variant(i).name}`);}
-function mutateDay(i,selector){renderDay(i);save();if(selector)document.querySelector(selector)?.focus({preventScroll:true});}
+function setMood(i,id){state.moods[i]=id;renderDay(i,{animate:true});save();document.querySelector(`#panel-${i} [data-mood="${id}"]`)?.focus({preventScroll:true});notify(`${DATA.days[i].date}: ${variant(i).name}`);}
+function mutateDay(i,selector){renderDay(i,{animate:true});save();if(selector)document.querySelector(selector)?.focus({preventScroll:true});}
 function syncMeals(){document.querySelectorAll('[data-restaurant]').forEach(b=>b.setAttribute('aria-pressed',String(state.dinners[+b.dataset.dinnerDay]===b.dataset.restaurant)));}
 function checkProgress(){
  const n=state.checks.length;document.getElementById('check-count').textContent=`Проверено ${n} из ${DATA.checks.length}`;document.getElementById('progress-fill').style.width=`${n/DATA.checks.length*100}%`;
@@ -180,8 +199,9 @@ function decorateDay(i){
  panel.querySelectorAll('.stop').forEach(el=>{const row=schedule(i).rows.find(s=>s.key===el.dataset.key),art=PLACE_ART[row?.id],body=el.querySelector('.stop-body');if(art){const v=ART[art],figure=document.createElement('figure');figure.className='place-preview';figure.innerHTML=`<button data-art="${art}" aria-label="Рассмотреть хрустальный образ: ${esc(v.title)}"><img src="assets/${v.file}" width="1600" height="1600" loading="lazy" alt="${esc(v.caption)}"><span class="image-zoom">Рассмотреть образ ↗</span></button><figcaption>${esc(v.caption)}</figcaption>`;body.querySelector('.place').after(figure);}const reminder=document.createElement('button');reminder.className='calendar-link';reminder.dataset.remind=row.key;reminder.dataset.day=i;reminder.textContent='Напомнить в календаре';body.append(reminder);});
  decorateFrost(panel);
 }
-function closeDialog(id){document.getElementById(id).close();}
-function openDialog(id){document.getElementById(id).showModal();}
+function closeDialog(id){const dialog=document.getElementById(id);if(window.PskovMotion?.closeDialog)window.PskovMotion.closeDialog(dialog);else dialog.close();}
+function openDialog(id){const dialog=document.getElementById(id);if(window.PskovMotion?.openDialog)window.PskovMotion.openDialog(dialog);else dialog.showModal();}
+function setDetailsOpen(details,open){if(window.PskovMotion?.details)window.PskovMotion.details(details,open);else details.open=open;}
 function previewChoice(i,condition){
  const moods=[{clear:'walk',cold:'warm',tired:'slow'},{clear:'folk',cold:'craft',tired:'quiet'},{clear:'full',cold:'soft',tired:'home'}],mood=moods[i][condition],current=state.moods[i],oldEdits=clone(state.edits);state.moods[i]=mood;const result=schedule(i),v=variant(i);state.moods[i]=current;state.edits=oldEdits;
  pendingChoice={i,mood};document.getElementById('choice-title').textContent=DATA.days[i].date+' · '+v.name;document.getElementById('choice-description').textContent=v.description;
@@ -236,19 +256,19 @@ document.getElementById('source-grid').innerHTML=DATA.sources.map(s=>`<article c
 document.getElementById('notes').value=state.notes;
 document.querySelector('.snow').innerHTML=Array.from({length:24},(_,i)=>`<i style="--x:${(i*37)%100}%;--s:${i%3+1}px;--d:${13+i%8}s;--delay:-${i*1.7}s"></i>`).join('');
 function snowState(){document.body.classList.toggle('no-snow',!state.snow);document.getElementById('snow-toggle').setAttribute('aria-pressed',String(state.snow));}
-renderAll();showDay(state.day);checkProgress();snowState();decorateFrost();
+renderAll();showDay(state.day,{animate:false});checkProgress();snowState();decorateFrost();
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if(b.matches('[data-tab]')){showDay(+b.dataset.tab);return;}
  if(b.matches('[data-open-day]')){showDay(+b.dataset.openDay,{focus:true,scroll:true});return;}
  if(b.matches('[data-mood]')){setMood(+b.dataset.day,b.dataset.mood);return;}
  if(b.matches('[data-edit]')){state.edit=!state.edit;mutateDay(state.day,`#panel-${state.day} [data-edit]`);return;}
- if(b.matches('[data-expand]')){const els=[...document.querySelectorAll(`#panel-${b.dataset.expand} .stop details`)],open=!els.every(x=>x.open);els.forEach(x=>x.open=open);b.textContent=open?'Свернуть детали':'Все подробности';return;}
+ if(b.matches('[data-expand]')){const els=[...document.querySelectorAll(`#panel-${b.dataset.expand} .stop details`)],open=!els.every(x=>window.PskovMotion?.isOpen?window.PskovMotion.isOpen(x):x.open);els.forEach(x=>setDetailsOpen(x,open));b.textContent=open?'Свернуть детали':'Все подробности';return;}
  if(b.matches('[data-reset]')){const i=+b.dataset.reset;delete state.edits[editKey(i)];mutateDay(i,`#panel-${i} [data-reset]`);notify('Порядок, время и состав этого сценария восстановлены.');return;}
  if(b.matches('[data-puppet]')){
   state.puppet=!state.puppet;
   if(state.puppet)Object.keys(state.edits).filter(k=>k.startsWith('0-')).forEach(k=>{state.edits[k].excluded=(state.edits[k].excluded||[]).filter(x=>x!=='show');});
-  renderDay(0);renderDay(1);save();document.querySelector('#panel-0 [data-puppet]')?.focus({preventScroll:true});notify(state.puppet?'Вертеп возвращён на 16:00. Места нужно подтвердить.':'Вертеп заменён изразцами в том же здании.');return;
+  renderDay(0,{animate:true});renderDay(1,{animate:true});save();document.querySelector('#panel-0 [data-puppet]')?.focus({preventScroll:true});notify(state.puppet?'Вертеп возвращён на 16:00. Места нужно подтвердить.':'Вертеп заменён изразцами в том же здании.');return;
  }
  if(b.matches('[data-move]')){
   const i=+b.dataset.day,key=b.dataset.key,target=moveTarget(i,key,+b.dataset.move);if(!target)return;
@@ -257,10 +277,10 @@ document.addEventListener('click',async e=>{
  }
  if(b.matches('[data-remove]')){const i=+b.dataset.day,key=b.dataset.remove;if(locked(key))return;config(i).excluded.push(key);mutateDay(i,`#panel-${i} [data-restore="${key}"]`);notify('Остановка убрана. Её можно вернуть под расписанием.');return;}
  if(b.matches('[data-restore]')){const i=+b.dataset.day,key=b.dataset.restore,c=config(i);c.excluded=c.excluded.filter(x=>x!==key);mutateDay(i);notify('Остановка возвращена.');return;}
- if(b.matches('[data-next]')){if(b.dataset.next==='prep')document.getElementById('prep').scrollIntoView({behavior:'smooth'});else showDay(+b.dataset.next,{focus:true,scroll:true});return;}
+ if(b.matches('[data-next]')){if(b.dataset.next==='prep')document.getElementById('prep').scrollIntoView({behavior:dayMotionPreference.matches?'auto':'smooth'});else showDay(+b.dataset.next,{focus:true,scroll:true});return;}
  if(b.matches('[data-quiet]')){setMood(1,'quiet');return;}
- if(b.matches('[data-jump]')){e.preventDefault();const el=document.getElementById(`stop-${b.dataset.day}-${b.dataset.jump}`);el.querySelector('details').open=true;el.scrollIntoView({behavior:'smooth',block:'start'});el.querySelector('summary').focus({preventScroll:true});return;}
- if(b.matches('[data-restaurant]')){const i=+b.dataset.dinnerDay;state.dinners[i]=state.dinners[i]===b.dataset.restaurant?'later':b.dataset.restaurant;renderDay(i);syncMeals();save();notify(state.dinners[i]==='later'?'Ресторан выберете позже.':'Ресторан отмечен в плане. Это не бронь.');return;}
+ if(b.matches('[data-jump]')){e.preventDefault();const el=document.getElementById(`stop-${b.dataset.day}-${b.dataset.jump}`);setDetailsOpen(el.querySelector('details'),true);el.scrollIntoView({behavior:dayMotionPreference.matches?'auto':'smooth',block:'start'});el.querySelector('summary').focus({preventScroll:true});return;}
+ if(b.matches('[data-restaurant]')){const i=+b.dataset.dinnerDay;state.dinners[i]=state.dinners[i]===b.dataset.restaurant?'later':b.dataset.restaurant;renderDay(i,{animate:true});syncMeals();save();notify(state.dinners[i]==='later'?'Ресторан выберете позже.':'Ресторан отмечен в плане. Это не бронь.');return;}
  if(b.id==='snow-toggle'){state.snow=!state.snow;snowState();save();return;}
  if(b.id==='print-plan'){window.print();return;}
  if(b.id==='copy-plan'){
