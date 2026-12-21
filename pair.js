@@ -87,10 +87,11 @@ function readyAction(i){
   if(!useful(i)){api.notify('Выберите маршрут, место или оставьте отзыв.');return}
   mark(me,'ready.'+i,true);
  }else{
-  if(planFor(i)){
+  if(planFor(i)||people.some(p=>truceItems(p,i).length)){
    reopenDay=i;
    $('#again-date').textContent=api.data.days[i].date;
    $('#again-text').textContent=official(i)?'Общий план этого дня потеряет подтверждение. Личные отметки и комментарии останутся.':'Предложение будет отменено. Личные отметки и комментарии останутся.';
+   if(people.some(p=>truceItems(p,i).length))$('#again-text').textContent=(planFor(i)?'Общий план и обсуждение вариантов будут сброшены. ':'Оценки и обсуждение вариантов «А если так?» сбросятся. ')+'Личные отметки и отзывы о местах останутся.';
    modal('again');return
   }
   mark(me,'ready.'+i,false);
@@ -147,6 +148,7 @@ function readyBar(i){
  const mine=done(me,i),pair=both(i),plan=planFor(i);
  let line=mine?'Ждём второй ответ.':done(other(),i)?'Второй ответ уже готов.':'До двух «Готово» видны только свои отметки и общие комментарии.';
  if(pair)line=official(i)?'Общий план подтверждён обоими.':plan?(plan.owner===me?'Предложение отправлено. Ждём подтверждения.':'Есть предложение. Проверьте расписание.'):'Оба готовы. Сравните ответы и соберите общий план.';
+ if(!plan&&truceMismatch(i))line='Вы выбрали разное. Нажмите «Согласовать», чтобы сравнить варианты для двоих.';
  if(waiting(i))line='Ждём сохранения ответа.';
  const action=pair&&stable(i)?`<button class="gilt" data-decide="${i}">${official(i)?'Общий план':plan?'Посмотреть план':'Согласовать'}</button>`:'';
  return `<div class="ready-area"><div><p>${line}</p><small data-status role="status"></small></div>
@@ -194,7 +196,7 @@ function renderBook(){
   }).join('');
   const x=choice('a',i),y=choice('b',i);
   const flag=official(i)?'Согласовано':both(i)?x&&y?(x===y?'Один маршрут':'Разные маршруты'):'Оба готовы':done(me,i)?'Ждём ответа':'Выбираем';
-  return `<section class="book-day"><h3>${d.date}<small>${flag}</small></h3>${saved}${comments}${spots}<button class="book-action" ${both(i)&&stable(i)?`data-decide="${i}"`:`data-review="${i}"`}>${both(i)&&stable(i)?(official(i)?'Общий план':planFor(i)?'Посмотреть предложение':'Согласовать день'):'К выбору'}</button></section>`
+  return `<section class="book-day"><h3>${d.date}<small>${flag}</small></h3>${saved}${comments}${spots}${!planFor(i)&&truceMismatch(i)?'<p>Нажмите «Согласовать день», чтобы посмотреть варианты для двоих.</p>':''}<button class="book-action" ${both(i)&&stable(i)?`data-decide="${i}"`:`data-review="${i}"`}>${both(i)&&stable(i)?(official(i)?'Общий план':planFor(i)?'Посмотреть предложение':'Согласовать день'):'К выбору'}</button></section>`
  });
  $('#book-content').innerHTML=schedules.join('');
  $('#quick-book').innerHTML=api.data.days.map((d,i)=>`<div><strong>${d.date}</strong><button data-review="${i}">${avatar(me)}${whoState(me,i)}</button></div>`).join('');
@@ -437,11 +439,311 @@ function baseFor(i,route){
  if(i<2&&dinner!=='dinner')ids=jointToggle(i,route,ids,dinner,true);
  return ids;
 }
+
+// Same inputs on both phones. No local settings, network calls or random tie-breakers.
+function truceRound(i){
+ if(!both(i)||!stable(i))return '';
+ const pair=people.map(p=>rows[ids(p,'ready.'+i)]);
+ return pair.every(x=>x?.value&&x.revision)?pair.map(x=>x.revision).join(':'):'';
+}
+function truceItems(p,i){
+ const data=get(p,'truce.'+i);
+ return data?.round===truceRound(i)?data.items:[];
+}
+const truceAnswer=(p,i,key)=>truceItems(p,i).find(x=>x.key===key)||{key,vote:0,text:''};
+const truceReady=(i,key)=>people.every(p=>truceAnswer(p,i,key).vote===1&&!pending[ids(p,'truce.'+i)]);
+const truceTerms=[
+ [/тепл|согре|мороз|м[её]рз|помещен|холод/,['teapause','prikaz','tiles','choosecraft','exhibit','blin'],'тепло'],
+ [/устал|поменьше|покороче|без спешки|недолго|коротк/,['slowarrival','fairshort','teapause','shortfort','homeearly'],'короткие прогулки'],
+ [/раньше домой|пораньше|домой засветло/,['homeearly'],'ранний выезд'],
+ [/высп|поспать|позже|попозже|поздн/,['breakfast'],'поздний старт'],
+ [/рем[её]сл|мастер|сувенир|изразц|узор|промысл/,['tiles','choosecraft','exhibit','fairshort'],'ремёсла'],
+ [/погул|прогул|пешком|набереж|рек[иеу]|реки|у воды/,['krom','golden','christmaswalk','fortress','shortfort'],'прогулка'],
+ [/истори|старин|крепост|башн|древн/,['prikaz','dovmont','krom','fortress'],'история'],
+ [/коляд|ярмар|шеств|праздник/,['fairshort','fairlong','christmaswalk'],'праздник'],
+ [/ча[йяю]|кофе/,['teapause','choosecraft','blin'],'чай'],
+ [/снет|рыб|щуч/,['rublev'],'местная рыба']
+];
+function trucePrefs(i,p){
+ const variants=api.data.days[i].variants,route=choice(p,i);
+ const picked=variants.find(v=>v.id===route);
+ const votes=dayPlaces[i].map(k=>[k,place(p,i,k)]);
+ const yes=votes.filter(([,a])=>a.vote>0).map(([k])=>k);
+ const veto=votes.filter(([,a])=>a.vote<0).map(([k])=>k);
+ const minus=variants.filter(v=>feedback(p,v.id).minus).map(v=>v.id);
+ const liked=new Set(picked?.steps.map(([k])=>k).filter(k=>dayPlaces[i].includes(k))||[]);
+ for(const k of veto)liked.delete(k);
+ const notes=[...votes.map(([k,a])=>[eventFor(k).title,a.text]),...variants.map(v=>[v.name,feedback(p,v.id).text])].filter(([,t])=>t.trim());
+ const words=notes.map(([,t])=>t.toLowerCase()).join('. ');
+ // Only use explicit cues from short phrases. The full remarks remain readable.
+ const cues=new Set(),hints=new Set(),avoid=new Set();
+ for(const part of words.split(/[.!?,;\n]+/)){
+  const gentle=/не хочу (?:много|долго)|не (?:зам[её]рз|м[её]рз)|без спешки/.test(part);
+  if(gentle){cues.add('короткие прогулки');for(const k of ['teapause','fairshort','shortfort','choosecraft','tiles'])hints.add(k)}
+  for(const [match,list,label] of truceTerms){
+   if(!match.test(part))continue;
+   if(/(?:^|\s)(?:не|никак\S*|без)\s/.test(part)){
+    if(!gentle)for(const k of list)avoid.add(k);
+   }else{cues.add(label);for(const k of list)hints.add(k)}
+  }
+ }
+ return {route,yes,veto,minus,liked,hints,avoid,notes,cues};
+}
+function truceMismatch(i,prefs){
+ if(!truceRound(i))return false;
+ const [a,b]=prefs||people.map(p=>trucePrefs(i,p));
+ const wants=x=>[...new Set([...x.liked,...x.yes])];
+ const conflicts=(x,y)=>y.minus.includes(x.route)||wants(x).some(k=>y.veto.includes(k)||y.avoid.has(k)&&!x.avoid.has(k));
+ return !!(a.route&&b.route&&a.route!==b.route||conflicts(a,b)||conflicts(b,a)
+  ||a.yes.length&&b.yes.length&&!same(a.yes,b.yes)
+  ||wants(a).length&&wants(b).length&&!same(wants(a).sort(),wants(b).sort())
+  ||a.cues.size&&b.cues.size&&!same([...a.cues].sort(),[...b.cues].sort()));
+}
+function truceIdeas(i,prefs){
+ const reject=new Set(prefs.flatMap(x=>x.veto)),yes=new Set(prefs.flatMap(x=>x.yes));
+ const blocked=new Set(prefs.flatMap(x=>x.minus));
+ const agreed=[...yes].filter(k=>prefs.every(x=>x.yes.includes(k)));
+ for(const [x,y] of [['fairshort','fairlong'],['fortress','shortfort']]){
+  if(reject.has(x)&&!yes.has(y))reject.add(y);
+  if(reject.has(y)&&!yes.has(x))reject.add(x)
+ }
+ const pool=new Map(),routeOptions=api.data.days[i].variants;
+ const meals=agreed.filter(k=>['helga','rublev'].includes(k));
+ const votes=['helga','rublev'].filter(k=>yes.has(k)&&!reject.has(k));
+ const dinners=meals.length===1?meals:votes.length===1?votes:['dinner',...votes];
+ function candidate(route,steps){
+  if(blocked.has(route))return;
+  const raw=steps.split(' ').filter(k=>k&&!reject.has(k));
+  if(i===1&&raw[0]==='breakfast'&&raw[1]==='lunchcity')raw.shift();
+  const keys=jointToggle(i,route,raw,null,false);
+  const sights=keys.filter(k=>dayPlaces[i].includes(k));
+  if(!sights.length||keys.some(k=>reject.has(k)))return;
+  if(i===2&&route!=='home'&&!keys.some(k=>['exhibit','fortress','shortfort'].includes(k)))return;
+  if(i===0&&!keys.includes('show')&&!keys.includes('tiles')&&!keys.includes('krom')&&!keys.includes('prikaz')&&!keys.includes('golden'))return;
+  if(i===1&&!sights.some(k=>!['helga','rublev','tic'].includes(k)))return;
+  const result=jointSchedule(i,route,keys);
+  if(result.blocked||result.warnings.length||result.rows.some(x=>x.end<=x.start))return;
+  const outdoor=result.rows.filter(x=>api.data.events[x.key]?.inside?.startsWith('На улице')).reduce((n,x)=>n+x.end-x.start,0);
+  const score=prefs.map(x=>{
+   let n=0;
+   for(const k of keys){
+    if(x.yes.includes(k))n+=18;
+    if(x.liked.has(k))n+=4;
+    if(x.hints.has(k))n+=k==='homeearly'?10:5;
+    if(x.avoid.has(k))n-=12;
+   }
+   if(x.cues.has('короткие прогулки')||x.cues.has('тепло'))n-=outdoor/15;
+   if(x.cues.has('поздний старт')&&result.rows[0].start<600)n-=4;
+   if(x.route===route)n+=4;
+   if(x.route==='slow')n+=keys.includes('slowarrival')?5:-1;
+   if(x.route==='quiet'&&keys.includes('breakfast'))n+=4;
+   if(x.route==='soft'&&keys.includes('breakfast'))n+=4;
+   if(x.route==='warm'&&keys.includes('prikaz'))n+=3;
+   if(x.route==='craft'&&keys.includes('tiles'))n+=3;
+   if(x.route==='folk'&&keys.includes('fairlong'))n+=4;
+   if(x.route==='home'&&!keys.includes('homeearly'))n-=Math.max(0,result.rows.at(-1).end-1080)/25;
+   return n
+  });
+  const common=agreed.filter(k=>keys.includes(k)).length;
+  const attractions=sights.filter(k=>!['helga','rublev','tic','teapause'].includes(k));
+  const total=score[0]+score[1]+Math.min(...score)*.7+common*50-2*Math.max(0,attractions.length-3)
+    +(i===0&&keys.includes('show')?4:0)+(i===1&&keys.some(k=>k.startsWith('fair'))?2:0);
+  const shape=keys.join('-'),key=route+'-'+shape;
+  if(pool.has(shape)&&pool.get(shape).total>=total)return;
+  pool.set(shape,{route,ids:keys,key,sights,attractions,total,common,outdoor,score,rows:result.rows})
+ }
+ if(i===0){
+  const before=[
+   ['walk','luncharrival dovmont krom golden'],['walk','luncharrival krom teapause'],
+   ['warm','luncharrival dovmont prikaz teapause'],['warm','luncharrival prikaz golden'],
+   ['walk','luncharrival dovmont krom teapause'],['warm','luncharrival krom prikaz'],
+   ['slow','slowarrival krom'],['slow','slowarrival golden'],['slow','slowarrival teapause'],
+   ['walk','luncharrival dovmont golden teapause'],['warm','luncharrival prikaz teapause']
+  ];
+  for(const [r,m] of before)for(const show of ['show','tiles'])for(const dinner of dinners){
+   if(reject.has(show)&&!['show','tiles'].every(k=>reject.has(k)))continue;
+   candidate(r,[m,'postarrival',show,'rest',dinner].join(' '))
+  }
+ }else if(i===1){
+  const early=[['folk','tic christmaswalk'],['craft','tiles'],['quiet','breakfast christmaswalk'],
+   ['craft','breakfast tiles'],['quiet','breakfast'],['folk','christmaswalk']];
+  const later=['fairlong','fairshort choosecraft','fairshort golden','choosecraft golden','fairshort','golden','choosecraft'];
+  for(const [r,start] of early)for(const visit of later)for(const dinner of dinners){
+   if(start==='breakfast'&&!visit.includes('fair'))continue;
+   if(reject.has('christmaswalk')&&start.includes('tic'))continue;
+   candidate(r,[start,'lunchcity',visit,'walkfinish rest',dinner].join(' '));
+  }
+ }else{
+  for(const stops of ['fortress izbwalk exhibit','shortfort izbwalk exhibit','fortress','shortfort','exhibit']){
+   candidate('full','driveizb '+stops+' blin home')
+  }
+  for(const f of ['shortfort','fortress',''])candidate('soft','breakfast driveizb exhibit blin '+f+' home');
+  candidate('home','breakfast prikaz pack homeearly');
+ }
+ // Prioritize agreements, then offer a genuinely different focus or a shorter outing.
+ const all=[...pool.values()];
+ const maxCommon=Math.max(0,...all.map(x=>x.common));
+ const eligible=all.filter(x=>x.common===maxCommon);
+ const picked=[];
+ for(let slot=0;slot<3;slot++){
+  let best=null,points=-Infinity;
+  for(const x of eligible){
+   if(picked.includes(x))continue;
+   const diff=picked.map(y=>[...new Set([...y.sights,...x.sights])].filter(k=>k!=='tic'&&x.sights.includes(k)!==y.sights.includes(k)).length);
+   if(diff.includes(0))continue;
+   if(slot===2&&eligible.some(z=>!picked.includes(z)&&z.outdoor<Math.min(...picked.map(y=>y.outdoor))&&picked.every(y=>!same(z.attractions,y.attractions)))&&x.outdoor>=Math.min(...picked.map(y=>y.outdoor)))continue;
+   const variety=diff.length?Math.min(...diff):0;
+   const added=x.sights.filter(k=>prefs.every(p=>!p.liked.has(k)&&!p.yes.includes(k))).length;
+   const novel=routeOptions.some(v=>v.id===x.route&&same(v.steps.map(([k])=>k),x.ids))?0:4;
+   const gain=x.total+(slot===0?novel*3:novel)+variety*5+(slot===1&&picked[0].route!==x.route?6:0)+(slot===1?Math.min(2,added)*5:0)+(slot===2?-(x.outdoor/6)-x.sights.length*3:0);
+   if(gain>points){best=x;points=gain}
+  }
+  if(best)picked.push(best)
+ }
+ return picked;
+}
+
+
+const truceTitles={
+ dovmont:'Довмонтов город',krom:'Кром',golden:'набережная',prikaz:'Приказная палата',
+ tiles:'изразцы',show:'вертеп',teapause:'чай',christmaswalk:'праздничный маршрут',
+ fairshort:'заглянуть на ярмарку',fairlong:'ярмарка на 2,5 часа',choosecraft:'лавка и чай',
+ helga:'Helga',rublev:'«Рублёв»',fortress:'крепость',shortfort:'40 минут у крепости',
+ exhibit:'выставка промыслов',blin:'«Блинная»',tic:'карта города'
+};
+function describeTruce(i,t){
+ const names=t.sights.filter(k=>k!=='tic').map(k=>truceTitles[k]||titleOf(k));
+ const line=names.join(' · ');
+ const labels=[];
+ if(i===2){
+  const home=t.rows.find(x=>x.key==='home'||x.key==='homeearly');
+  labels.push('Домой в '+api.clock(home.start));
+  if(t.route==='home')labels.push('без Изборска');
+ }else{
+  if(i===0&&t.ids.includes('slowarrival'))labels.push('Долгий обед');
+  if(i===1&&t.ids.includes('breakfast'))labels.push('Старт в '+api.clock(t.rows[0].start));
+  if(t.outdoor)labels.push('на улице ≈ '+t.outdoor+' мин');
+  if(i===0&&t.ids.includes('show'))labels.push('начало в 16:00');
+ }
+ const meta=labels.join(' · ');
+ return [line.charAt(0).toUpperCase()+line.slice(1),meta.charAt(0).toUpperCase()+meta.slice(1)]
+}
+function truceCard(i,t,n,edit){
+ const key=t.key,chosen=decision.applied===key,ok=truceReady(i,key);
+ const [title,detail]=describeTruce(i,t);
+ const mine=truceAnswer(me,i,key),talk=decision.talk===key;
+ const submitted=people.map(p=>{
+  const x=truceAnswer(p,i,key);
+  return x.vote||x.text?`<div class="truce-reply">${avatar(p)}<div><b>${names[p]}${x.vote===1?' · Нравится':x.vote===-1?' · Не подходит':''}</b>${x.text?'<p>'+api.esc(x.text)+'</p>':''}</div></div>`:''
+ }).join('');
+ const words=decision.drafts[key]??mine.text;
+ const note=i===1&&!t.ids.some(k=>k.startsWith('fair'))?'':i===2&&t.route==='home'?'':constraintsFor(i,t.ids);
+ const others=decision.ideas.filter(x=>x.key!==key);
+ const brief=n===0?'Попробовать вместе':n===2&&others.every(x=>x.outdoor>t.outdoor)?'Меньше времени на улице':n===2?'Ещё одно сочетание':'Другой вариант';
+ return `<details class="truce-card${ok?' truce-match':''}" data-idea="${key}" ${n===0?'open':''}>
+ <summary><span><em>${brief}</em><strong>${title}</strong><small>${ok?'Обоим нравится':detail||'Посмотреть по часам'}</small></span></summary>
+ <div class="truce-inside">
+ <details class="truce-hours"><summary>По часам</summary>${sharedTimes(i,t.rows)}</details>
+ ${note?'<p class="truce-verify">'+note+'</p>':''}
+ ${submitted}
+ ${edit?`<div class="truce-controls">
+ <button data-truce-vote="1" aria-pressed="${mine.vote===1}">Нравится</button>
+ <button data-truce-vote="-1" aria-pressed="${mine.vote===-1}">Не подходит</button>
+ <button data-truce-talk aria-expanded="${talk}">Обсудить</button></div>
+ ${talk?`<div class="truce-say"><label>Комментарий к варианту<textarea data-truce-note rows="2" maxlength="350" placeholder="Что оставить или изменить?">${api.esc(words)}</textarea></label>
+ <button class="gilt" data-truce-send>${mine.text?'Сохранить':'Отправить'}</button>${mine.text?'<button data-truce-clear>Убрать отзыв</button>':''}</div>`:''}
+ ${ok?`<button class="gilt take-truce" data-truce-apply>${chosen?'К расписанию':'Взять за основу'}</button>`:''}`:''}
+ </div></details>`
+}
+function truceBlock(i,edit){
+ const prefs=people.map(p=>trucePrefs(i,p));
+ if(!truceMismatch(i,prefs))return '';
+ const ideas=truceIdeas(i,prefs);
+ decision.ideas=ideas;
+ const hints=[...new Set(prefs.flatMap(x=>[...x.cues]))];
+ const notes=prefs.map((p,j)=>p.notes.map(([k,t])=>`<p><b>${names[people[j]]} · ${api.esc(k)}</b><br>${api.esc(t)}</p>`).join('')).join('');
+ const common=prefs[0].yes.filter(k=>prefs[1].yes.includes(k)).map(k=>truceTitles[k]);
+ if(!edit){
+  const withFeedback=ideas.filter(t=>people.some(p=>{const x=truceAnswer(p,i,t.key);return x.text||x.vote}));
+  if(!withFeedback.length)return '';
+  return `<details class="truce-archive"><summary>Как мы выбирали</summary>${withFeedback.map(t=>truceCard(i,t,1,false)).join('')}</details>`
+ }
+ const info=common.length?'Оба отметили «Хочу» — '+common.join(', ')+'. ':'';
+ const explanation=ideas.length?'После двух «Нравится» вариант можно взять за основу. Время в пути и на прогулках примерное.':'Нет подходящего сочетания по времени и вашим отметкам. Соберите день вручную ниже.';
+ return `<section class="truce" aria-label="А если так?">
+ <h4>А если так?</h4><p>${info}${explanation}</p>
+ ${notes?`<details class="truce-context"><summary>Ваши отзывы${hints.length?' · '+hints.slice(0,3).join(', '):''}</summary>${notes}</details>`:''}
+ ${ideas.map((t,n)=>truceCard(i,t,n,true)).join('')}
+ <small data-status role="status"></small>
+ <button data-truce-manual>Собрать день вручную</button>
+ </section>`
+}
+function truceAction(btn){
+ const d=decision,i=d?.i;
+ if(!d?.edit||!truceRound(i)||d.round!==truceRound(i))return;
+ const el=btn.closest('[data-idea]'),key=el?.dataset.idea;
+ const t=d.ideas?.find(item=>item.key===key);
+ if(!t)return;
+ const x=truceAnswer(me,i,key),b=btn.dataset;
+ if('truceTalk' in b){
+  d.talk=d.talk===key?'':key;
+  paintDecision();
+  if(d.talk)$('#decide [data-truce-note]')?.focus();return;
+ }
+ if('truceApply' in b){
+  if(!truceReady(i,key))return;
+  d.route=t.route;d.ids=t.ids.slice();d.applied=key;
+  paintDecision();scrollToEl($('#decide .draft-list'));return;
+ }
+ const next={...x};
+ if('truceVote' in b){
+  next.vote=x.vote===+b.truceVote?0:+b.truceVote;
+ }else if('truceSend' in b||'truceClear' in b){
+  const area=el.querySelector('textarea');
+  if(!area)return;
+  next.text='truceClear' in b?'':area.value.trim().slice(0,350);
+  if('truceSend' in b&&!next.text){area.setCustomValidity('Напишите, что хочется изменить.');area.reportValidity();return}
+  delete d.drafts[key];d.talk='';
+ }else return;
+ const items=truceItems(me,i).filter(a=>a.key!==key&&d.ideas.some(t=>t.key===a.key));
+ if(next.vote||next.text)items.push(next);
+ mark(me,'truce.'+i,{round:d.round,items});
+ paintDecision();sync();
+}
+// Keep expanded suggestions and an unfinished note intact across polling.
+function paintDecision(){
+ const box=$('#decide'),pane=$('#decision-body'),focus=document.activeElement;
+ const previous=box.open&&pane.dataset.round===decision?.round&&pane.dataset.day===String(decision?.i);
+ const pos=box.scrollTop;
+ const states=new Map();
+ if(previous)for(const el of pane.querySelectorAll('details')){
+  states.set([el.closest('[data-idea]')?.dataset.idea,el.classList[0]].join('/'),el.open);
+ }
+ const anchor=previous&&focus?.closest('[data-idea]');
+ const part=anchor&&[...anchor.querySelectorAll('button,textarea,summary')].indexOf(focus);
+ const caret=anchor&&focus.tagName==='TEXTAREA'?[focus.selectionStart,focus.selectionEnd]:null;
+ paintDecisionContent();
+ if(!decision)return;
+ pane.dataset.round=decision.round;pane.dataset.day=String(decision.i);
+ if(previous){
+  for(const el of pane.querySelectorAll('details')){
+   const key=[el.closest('[data-idea]')?.dataset.idea,el.classList[0]].join('/');
+   if(states.has(key))el.open=states.get(key);
+  }
+  if(anchor&&part>=0){
+   const el=pane.querySelector('[data-idea="'+anchor.dataset.idea+'"]')?.querySelectorAll('button,textarea,summary')[part];
+   if(el&&el.tagName===focus.tagName){el.focus({preventScroll:true});if(caret)el.setSelectionRange(...caret)}
+  }
+  box.scrollTop=pos;
+ }
+ status()
+}
+
 function showDecision(i,edit=false){
  dismiss($('#book'));dismiss($('#ride'));
  if(!both(i)||!stable(i)){openDay(i);return}
  const existing=planFor(i),route=existing?.route||choice(me,i)||choice(other(),i)||api.data.days[i].default;
- decision={i,route,edit:!existing||edit,ids:existing?.ids.slice()||baseFor(i,route),snapshot:JSON.stringify(existing||null)};
+ decision={i,route,round:truceRound(i),drafts:{},edit:!existing||edit,ids:existing?.ids.slice()||baseFor(i,route),snapshot:JSON.stringify(existing||null)};
  paintDecision();modal('decide');
 }
 function consensusLines(i){
@@ -467,12 +769,13 @@ function sharedTimes(i,rows){
 function constraintsFor(i,ids){
  return !i&&ids.includes('show')?'На вертеп в 16:00 нужны места.':i===1&&ids.some(x=>x.startsWith('fair'))?'Время ярмарки и шествия сверьте с афишей.':i===2&&ids.includes('exhibit')?'Проверьте праздничные часы выставки.':'';
 }
-function paintDecision(){
+function paintDecisionContent(){
  if(!decision)return;
  const {i,route,ids,edit,snapshot}=decision,d=api.data.days[i],plan=planFor(i),content=$('#decision-body');
  $('#decision-date').textContent=d.date;
  if(!both(i)){content.innerHTML='<p>Выбор снова открыт. Сравнение появится после двух «Готово».</p>';return}
  if(!stable(i)){content.innerHTML='<p data-status></p><button class="gilt" data-dismiss>К маршруту</button>';status();return}
+ if(decision.round!==truceRound(i)){content.innerHTML='<p>Выбор дня изменился.</p><button data-decide="'+i+'">Сравнить заново</button>';return}
  if(JSON.stringify(plan||null)!==snapshot){
   if(decision.submitted||(!decision.edit&&plan?.confirmed)){showDecision(i);$('#decide').scrollTop=0;return}
   content.innerHTML=`<p>Другой путешественник обновил план.</p><button class="gilt" data-decide="${i}">Открыть новый вариант</button>`;return
@@ -480,16 +783,16 @@ function paintDecision(){
  const result=jointSchedule(i,route,ids);
  const note=constraintsFor(i,ids);
  const header=edit?'Соберите общий день':plan.confirmed?'Вы согласовали день':plan.owner===me?'Ждём второго ответа':'Проверьте предложение';
- const intro=edit?`<div class="compare-both">${consensusLines(i)}</div>
+ const intro=edit?`<div class="compare-both">${consensusLines(i)}</div>${truceBlock(i,true)}
  <label class="foundation">За основу<select id="route-basis">${d.variants.map(v=>`<option value="${v.id}" ${v.id===route?'selected':''}>${api.esc(v.name)}</option>`).join('')}</select></label>
  <p class="dec-note">Отметьте места для общего плана. Время пересчитается по исходным интервалам маршрута.</p>
  <div id="joint-places">${suggestions(i,route,ids)}</div>`:
- `<p class="proposer">${avatar(plan.owner)}${api.esc(variantName(i,route))}</p>`;
+ `<p class="proposer">${avatar(plan.owner)}${api.esc(variantName(i,route))}</p>${truceBlock(i,false)}`;
  const buttons=edit?`<button class="gilt" id="send-plan" ${result.blocked?'disabled':''}>Предложить план</button>${plan?`<button data-decide="${i}">Отмена</button>`:''}`:
  plan.confirmed?`<button class="gilt" data-onroad="${i}">В пути</button>`:
  `${plan.owner!==me?`<button class="gilt" id="accept-plan" ${result.blocked?'disabled':''}>Подтвердить план</button>`:''}<button data-amend="${i}">${plan.owner===me?'Изменить предложение':'Предложить другой'}</button>`;
  const explanation=edit?'После отправки второй путешественник сможет подтвердить план или предложить другой.':plan.confirmed?'В разделе «В пути» у вас одно расписание.':'Оба должны согласиться с одной версией.';
- content.innerHTML=`<h3>${header}</h3>${intro}<div class="draft-list"><h4>По часам</h4>${sharedTimes(i,result.rows)}</div>${result.warnings.map(t=>`<p class="duet-warning">${api.esc(t)}</p>`).join('')}${note?`<p class="dec-note">${note}</p>`:''}
+ content.innerHTML=`<h3>${header}</h3>${intro}<div class="draft-list"><h4>По часам</h4>${decision.applied?'<p class="truce-used">Вариант добавлен в черновик. Проверьте расписание и нажмите «Предложить план».</p>':''}${sharedTimes(i,result.rows)}</div>${result.warnings.map(t=>`<p class="duet-warning">${api.esc(t)}</p>`).join('')}${note?`<p class="dec-note">${note}</p>`:''}
  <p class="dec-note">${explanation}</p><div class="joint-actions">${buttons}</div>`;
 }
 function submitDecision(accept){
@@ -683,6 +986,8 @@ window.connectTrip=bindings=>{
  if('placeText' in d){review(+d.index,d.placeText,true);return}
  if('ready' in d){readyAction(+d.ready);return}
  if('decide' in d){showDecision(+d.decide);return}
+ if('truceManual' in d){scrollToEl($('#decide .foundation'));return}
+ if(t.closest('[data-idea]')){truceAction(t);return}
  if('amend' in d){showDecision(+d.amend,true);return}
  if('onroad' in d){dismiss($('#decide'));openRide(+d.onroad);return}
  if(t.id==='send-plan'||t.id==='accept-plan'){submitDecision(t.id==='accept-plan');return}
@@ -693,9 +998,10 @@ window.connectTrip=bindings=>{
 if(t.id==='erase'){saveReply(true);return}
  });
 
+ $('#decide').addEventListener('input',e=>{if(decision&&e.target.hasAttribute('data-truce-note')){decision.drafts[decision.talk]=e.target.value;e.target.setCustomValidity('')}});
  $('#decide').addEventListener('change',e=>{
-  if(!decision||!decision.edit)return;
-  const d=decision;
+  if(!decision||!decision.edit||e.target.matches("textarea"))return;
+  const d=decision;d.applied='';
   if(e.target.id==='route-basis')replaceDecision(()=>{d.route=e.target.value;d.ids=baseFor(d.i,d.route)});
   else if(e.target.hasAttribute('data-checkpoint'))replaceDecision(()=>{d.ids=jointToggle(d.i,d.route,d.ids,e.target.dataset.checkpoint,e.target.checked)});
  });

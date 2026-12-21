@@ -386,3 +386,50 @@
 @keyframes tale-open{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes tale-glow{from{opacity:.84;transform:scale(.94)}to{opacity:1;transform:scale(1.03)}}
 @media print{#story,.read-again{display:none!important}}
+
+/* Shared suggestions in the joint day editor */
+@media screen{
+ #decide .truce{margin:0 0 20px;min-width:0;overflow-wrap:anywhere}
+ #decide .truce h4{font-size:clamp(24px,3vw,30px);margin-bottom:4px}
+ #decide .truce p,#decide .truce-reply p,#decide .truce-context p{font-size:16px;line-height:1.42;white-space:pre-wrap;overflow-wrap:anywhere}
+ .truce-card{margin:12px 0;padding:0 16px;border:1px solid #c8efffb3;border-radius:20px;box-shadow:inset 0 2px 2px #e8ffff6b,inset 0 -7px 12px #9dcaff20,0 4px 0 #799aba66,0 9px 16px #041e3d40;background:linear-gradient(140deg,#92d8ff2b 0%,#539be31c 43%,#0a284685 88%)}
+ .truce-card.truce-match{border-color:var(--apricot);box-shadow:inset 0 2px 1px #ffefd780,0 4px 0 #c891536b}
+ #decide .truce-card>summary,.truce-context summary,.truce-archive>summary,.truce-hours>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-size:16px;color:var(--apricot);padding:8px 0;line-height:1.4}
+ #decide .truce-card>summary{padding:16px 0}
+ #decide summary::-webkit-details-marker{display:none}
+ #decide details>summary::after{content:'';flex:none;width:9px;height:9px;border:solid var(--apricot);border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 4px 4px;transition:transform .24s}
+ #decide details[open]>summary::after{transform:rotate(225deg);margin:5px 4px 0}
+ .truce-card>summary em{display:block;color:#c4e6ff;font-size:14px;font-style:normal;margin-bottom:4px}
+ .truce-card>summary strong{font-size:18px;color:#fff8e9;display:block;font-weight:600;line-height:1.32}
+ .truce-card>summary small{display:block;color:#ffdfa9;font-size:15px;margin-top:3px}
+ #decide .truce-inside{padding:0 0 14px;min-width:0}
+ #decide .truce-hours{border-top:1px solid var(--edge)}
+ #decide p.truce-verify{font-size:15px;color:#e5f4ff;padding-bottom:8px}
+ .truce-controls{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+ .truce-controls button,.truce-say button:not(.gilt){min-height:44px;font-size:16px;flex:1 0 auto;min-width:0;line-height:1.3;padding:6px 12px;border-radius:13px;border:1px solid var(--edge);background:#163965b3}
+ .truce-controls [aria-pressed=true]:first-child{color:#2c2434;background:#ffe0a6}
+ .truce-controls [aria-pressed=true]:nth-child(2){background:#843f55;color:white}
+ .truce-controls [aria-expanded=true]{background:#295984}
+ .truce-say textarea{font:inherit;font-size:16px;line-height:1.4;display:block;width:100%;margin:7px 0 12px;resize:vertical;color:#092441;border-radius:12px;padding:12px;border:1px solid #d5f1ff;background:#f1faff;letter-spacing:normal}
+ .truce-say label{display:block;padding-top:12px}
+ .truce-say button{margin:0 8px 6px 0}
+ .truce-reply{display:flex;align-items:flex-start;gap:11px;padding:9px 0;font-size:16px;border-top:1px solid var(--edge)}
+ .truce-reply .face{width:28px;height:28px}
+ .truce-reply>div{min-width:0;overflow-wrap:anywhere}
+ .truce .take-truce{width:100%;margin:14px 0 4px}
+ .truce [data-truce-manual]{font-size:16px;text-decoration:underline;text-underline-offset:4px;text-align:right}
+ #decide .truce [data-status]{display:inline-block;font-size:14px;margin-right:16px;color:#d2edff}
+ .truce-context p{margin-bottom:8px}
+ .truce-archive{margin:0 0 12px}
+ #decide .foundation,#decide .draft-list{scroll-margin:20px}
+ #decide .truce-used{color:#ffe0a6;margin:6px 0 12px;font-size:16px}
+}
+@media screen and (max-width:480px){
+ .truce-card{padding:0 12px}
+ .truce-controls button{font-size:15px;padding-inline:7px}
+ .truce-controls button:last-child{flex-basis:100%}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+ .truce-card[open] .truce-inside{animation:suggest-show .22s ease-out}
+ @keyframes suggest-show{from{transform:translateY(-3px);opacity:.5}to{transform:none;opacity:1}}
+}
