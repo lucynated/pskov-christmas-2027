@@ -1,31 +1,92 @@
-/* Layout, contrast and motion across desktop and mobile. */
-:root{--section-night:#1c303d;--section-wine:#422f3a;--section-ice:#d1e6ef;--ease-soft:cubic-bezier(.22,.75,.25,1)}
+/* The sky and its two frosted corners stay continuous on long days, including iOS. */
+:root{
+ --section-night:#09244b;
+ --pskov-06:#134274;--pskov-07:#771f42;--pskov-08:#064e50;
+ --section-ice:#d3edff;
+ --ease-soft:cubic-bezier(.22,.75,.25,1)
+}
 @media screen{
- html{scroll-behavior:smooth;scroll-padding-top:24px}
- body{background:var(--section-night);overflow-x:clip}
- .hero{background:var(--section-night)}
- .hero:before{background:linear-gradient(0deg,var(--section-night) 0%,transparent 38%)}
- .overview{background:var(--section-night);margin-top:-1px}
- .planner{background:radial-gradient(ellipse at 80% 28%,#36555030,transparent 65%),var(--section-night);border:0;border-radius:0;box-shadow:none;padding-top:50px}
- .food{background:var(--section-wine);border:0;padding-top:145px;padding-bottom:155px;isolation:isolate}
- .food:before,.food:after,.prep:after{content:'';position:absolute;left:0;right:0;pointer-events:none;z-index:0;opacity:1}
- .food:before{top:0;height:105px;background:linear-gradient(180deg,var(--section-night),var(--section-wine));font-size:0}
- .food:after{bottom:-1px;height:110px;background:linear-gradient(180deg,var(--section-wine),var(--section-ice))}
+ html{scroll-behavior:smooth;scroll-padding-top:24px;background-color:var(--section-night)}
+ body{
+  background:var(--section-night);overflow-x:clip;isolation:isolate;
+  --pane:url("assets/frost-desktop.webp")
+ }
+ body::before,body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:-2
+ }
+ body::before{
+  background:
+   url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='668' height='590' viewBox='0 0 668 590'%3E%3Cg fill='%23ffefd0' opacity='.58'%3E%3Cpath d='M56 127q0 6 5 6-5 0-5 6 0-6-5-6 5 0 5-6m459 302q0 5 4 5-4 0-4 5 0-5-4-5 4 0 4-5'%2F%3E%3Ccircle cx='66' cy='124' r='.95'%2F%3E%3Ccircle cx='83' cy='161' r='.8'%2F%3E%3Ccircle cx='345' cy='73' r='.9'%2F%3E%3Ccircle cx='327' cy='115' r='.6'%2F%3E%3Ccircle cx='585' cy='205' r='1.15'%2F%3E%3Ccircle cx='130' cy='496' r='.9'%2F%3E%3Ccircle cx='303' cy='288' r='.95'%2F%3E%3Ccircle cx='222' cy='355' r='.8'%2F%3E%3Ccircle cx='523' cy='452' r='.75'%2F%3E%3Ccircle cx='203' cy='478' r='.7'%2F%3E%3Ccircle cx='478' cy='183' r='.7'%2F%3E%3Ccircle cx='382' cy='488' r='.9'%2F%3E%3Ccircle cx='21' cy='327' r='1.1'%2F%3E%3Ccircle cx='604' cy='558' r='.8'%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center/668px 590px,
+   radial-gradient(ellipse 57% 63% at -8% 69%,#00cddd65 0%,#019ccb32 46%,transparent 92%),
+   radial-gradient(ellipse 52% 62% at 105% 18%,#2bbaff6b,#3374ef52 46%,transparent 91%),
+   radial-gradient(ellipse 73% 70% at 80% 116%,#6748b690,transparent 92%),
+   linear-gradient(135deg,#143c78 0%,#061b43 41%,#0b315f 78%,#0c2450)
+ }
+ body::after{
+  z-index:-1;
+  background:var(--pane) center/100% 100% no-repeat;
+  mix-blend-mode:screen;filter:contrast(1.35);opacity:.42
+ }
+ @media (orientation:portrait){body{--pane:url("assets/frost-mobile.webp")}}
+ .overview,.planner,.sources{background:transparent}
+ .overview{margin-top:-1px}
+ .planner{border:0;border-radius:0;box-shadow:none;padding-top:50px}
+ .section-head .eyebrow,.source-book .eyebrow{color:#ffe0a8}
+ .overview-note,.device-mode,.footer,.section-head>p,.source-book .source-item small{color:#d5e7fa}
+ .route-kicker,.day-heading>p{color:#e1efff}
+ .daytabs{background:#071d42d9;border-color:#bce4ff63}
+ .day-cards .day-card[data-open-day],.daytabs .daytab[data-tab]{
+  background:
+   radial-gradient(ellipse 90% 58% at 52% 32%,var(--gleam),transparent 92%),
+   linear-gradient(148deg,#ffffff13,transparent 52%,#0615346e),var(--pskov-day)
+ }
+ .day-card[data-open-day="0"],.daytab[data-tab="0"]{--gleam:#52c3fe66}
+ .day-card[data-open-day="1"],.daytab[data-tab="1"]{--gleam:#ff998a55}
+ .day-card[data-open-day="2"],.daytab[data-tab="2"]{--gleam:#3bdfbc58}
+ .daytabs .daytab[data-tab]{background-size:100% 180%;background-position:center bottom}
+ .daytab .num,.day-cards .day-card .day-number{color:#ffe1ac!important}
+ .day-aside{background:radial-gradient(ellipse at 100% 0%,#8ad7ff35,transparent 58%),linear-gradient(140deg,#205482d9,#133562e0 58%,#124663d6)}
+ /* Separate colour washes gently reveal the same sky beneath their transparent ends. */
+ .food,.prep{position:relative;background:transparent;border:0;isolation:isolate;box-shadow:none;--fade:166px}
+ .food{padding-top:166px;padding-bottom:188px}
+ .food:before,.prep:before{
+  content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:0;opacity:1;
+  -webkit-mask-image:var(--veil);mask-image:var(--veil)
+ }
+ .food:before{
+  --veil:linear-gradient(transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+  background:
+   radial-gradient(ellipse at 4% 31%,#c4475075,transparent 53%),
+   radial-gradient(ellipse at 98% 79%,#ac3c6d7d,transparent 51%),
+   linear-gradient(115deg,#541834ee,#3a1744fa 62%,#53203df2)
+ }
  .food>.wrap,.prep>.wrap{position:relative;z-index:1}
- .prep{position:relative;background:var(--section-ice);color:#244b5d;border:0;box-shadow:none;padding-top:65px;padding-bottom:160px;isolation:isolate}
- .prep:after{bottom:-1px;height:110px;background:linear-gradient(180deg,var(--section-ice),var(--section-night))}
+ .prep{padding-top:56px;padding-bottom:198px;color:#194569}
+ .prep:before{
+  top:calc(0px - var(--fade));
+  --veil:linear-gradient(transparent,#000 var(--fade),#000 calc(100% - var(--fade)),transparent);
+  background:
+   linear-gradient(#6288d5,#9bc6f6 calc(var(--fade) / 2),var(--section-ice) var(--fade),transparent calc(var(--fade) + 128px),transparent calc(100% - var(--fade)),#8abcdc),
+   radial-gradient(ellipse at 12% 24%,#f6fcff 0%,transparent 61%),
+   linear-gradient(125deg,#c4e4ff,#b1def9 60%,#dceaff)
+ }
+ .prep .wrap:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;opacity:.72;
+  background:var(--rime-right) right top/min(46%,460px) auto no-repeat,
+             var(--rime-left) left bottom/min(39%,400px) auto no-repeat
+ }
  .prep h2{color:#21495b}
- .prep-intro,.prep .progress-text,.prep .checkitem p{color:#365b6c}
- .prep .eyebrow,.prep .checkitem a{color:#31566a}
+ .prep-intro,.prep .progress-text,.prep .checkitem p{color:#214d6c}
+ .prep .eyebrow,.prep .checkitem a{color:#18486c}
  .prep .checkitem strong{color:#244b5d}
- .prep .checkitem.checked strong{color:#466678}
+ .prep .checkitem.checked strong{color:#365770}
  .prep .notes-card h3{color:#244b5d}
  .prep .notes-card p,.prep .notes-card label,.prep .notes-card .small{color:#34566b}
  .prep .notes-card textarea{color:#204759}
  .prep .notes-card textarea::placeholder{color:#4e6c7b;opacity:1}
  .prep .local-tools .eyebrow{color:#d8be91}
  .prep .local-tools p{color:#d1e0e5}
- .sources{background:var(--section-night)}
+
  .planning-grid{align-items:start;gap:36px}
  .day-main{min-width:0;position:relative}
  .day-aside{position:sticky;top:calc(var(--tabs-height,100px) + 24px);align-self:start;min-width:0;isolation:isolate;overflow:clip}
@@ -56,9 +117,9 @@
  .day-main{grid-row:auto;grid-column:auto;margin-top:0}
  .toolbar{margin-top:0}
  .day-aside .next-day{margin-top:20px;padding:12px 0}
- .food{padding-top:120px;padding-bottom:135px}
- .prep{padding-top:45px;padding-bottom:135px}
- .food:before{height:90px}.food:after,.prep:after{height:95px}
+ .food,.prep{--fade:127px}
+ .food{padding-top:130px;padding-bottom:152px}
+ .prep{padding-top:32px;padding-bottom:154px}
 }
 @media screen and (max-width:580px){
  .toolbar-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:12px}
@@ -77,4 +138,4 @@
  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
  .stop details[open] .stop-body,.site-dialog::backdrop{animation:none!important}
 }
-@media print{.food:before,.food:after,.prep:after{display:none!important}}
+@media print{.food:before,.food:after,.prep:before,.prep .wrap:before{display:none!important}}

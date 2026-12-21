@@ -6,12 +6,30 @@
  --rime-sprig:url("assets/ice-sprig.webp");
 }
 @media screen{
- .identity-hero{--sky:#365b72;--crown:clamp(95px,13.9vw,178px);--nav:80px;min-height:0;padding-bottom:clamp(32px,4vw,68px);background-color:var(--sky);transition:background-color .9s ease}
- .identity-hero[data-scene="1"]{--sky:#744956}
- .identity-hero[data-scene="2"]{--sky:#375e58}
- .identity-hero .hero-bg{inset:0;opacity:.6;background-position:50% 0;mix-blend-mode:luminosity}
- .identity-hero:before{background:radial-gradient(ellipse at 74% 53%,#fff1c91e,transparent 36%),linear-gradient(180deg,#0c222e40,transparent 26%,#10273622 60%,#1c303d 99%);z-index:-2}
- .identity-hero:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:var(--rime-left) left bottom / min(27vw,405px) auto no-repeat,var(--rime-right) right top / min(23vw,350px) auto no-repeat;opacity:.58;mask-image:linear-gradient(#000 84%,transparent 100%)}
+
+ .identity-hero{
+  --sky:#124790;--end:98%;--crown:clamp(95px,13.9vw,178px);--nav:80px;
+  min-height:0;padding-bottom:clamp(32px,4vw,68px);background:transparent
+ }
+ .identity-hero[data-scene="1"]{--sky:#9a3053}
+ .identity-hero[data-scene="2"]{--sky:#007261}
+ .identity-hero .hero-bg,.identity-hero:before,.identity-hero:after{
+  inset:0;pointer-events:none;
+  -webkit-mask-image:linear-gradient(#000 63%,transparent var(--end));
+  mask-image:linear-gradient(#000 63%,transparent var(--end))
+ }
+ .identity-hero .hero-bg{background:var(--sky);overflow:hidden;transition:background-color .8s ease}
+ .identity-hero:before{
+  background:linear-gradient(180deg,#061539bf 0%,#091f5138 27%,transparent 55%,#081c46a3 85%),
+             linear-gradient(90deg,#061b41cc 0%,#0a2456a3 37%,#122a5826 70%,#13244e61);
+  z-index:-2
+ }
+ .identity-hero:after{
+  content:"";position:absolute;z-index:-1;
+  background:var(--rime-left) left bottom / min(26vw,375px) auto no-repeat,
+             var(--rime-right) right top / min(20vw,316px) auto no-repeat;
+  opacity:.69
+ }
  .header .header-inner{height:80px}
  .identity-hero .hero-garland{top:var(--nav);height:var(--crown);width:min(94%,1200px);z-index:0}
  .identity-hero .hero-garland img{width:100%;min-width:0;left:0;height:215%;transform:translateY(-50%)}
@@ -112,8 +130,9 @@
  .identity-hero{--nav:65px;--crown:clamp(80px,22vw,126px);padding-bottom:46px}
  .identity-hero .hero-garland{width:100%}
  .identity-hero .hero-garland img{width:max(100%,525px);left:50%;transform:translate(-50%,-50%)}
- .identity-hero:after{background-size:47vw auto,41vw auto;mask-image:linear-gradient(#000 16%,#0004 39%,#000 79%,transparent 99%);opacity:.53}
- .identity-hero:before{background:radial-gradient(ellipse at 50% 54%,#fff1c919,transparent 47%),linear-gradient(180deg,#0c222e40,transparent 36%,#1c303d 99%)}
+ .identity-hero{--end:95%}
+ .identity-hero:after{background-size:min(42vw,204px) auto,min(35vw,185px) auto;opacity:.55}
+ .identity-hero:before{background:linear-gradient(180deg,#071940d6 0%,#0b22539e 30%,#0b23432b 51%,#081f47c4 78%)}
  .winter-cover .hero-content{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,auto);row-gap:12px;justify-items:center;padding-top:calc(var(--nav) + var(--crown) + 8px)}
  .winter-cover h1{font-size:clamp(45px,13.8vw,71px);margin:10px 0 0;line-height:1.03}
  .winter-cover .hero-meta{font-size:clamp(12px,3.15vw,15px);letter-spacing:.8px}
@@ -146,14 +165,11 @@
 
 /* Two faces of the same keepsake, both made from the original cutouts. */
 @media screen{
- .identity-hero .hero-bg{opacity:1;mix-blend-mode:normal;background:none;overflow:hidden}
- .hero-bg i{position:absolute;inset:0;background-position:center 46%;background-size:cover;opacity:0;transition:opacity .95s ease;will-change:opacity}
+ .hero-bg i{position:absolute;inset:0;background-position:center 46%;background-size:cover;opacity:0;transition:opacity .82s ease;filter:saturate(1.18)}
  .hero-bg i:nth-child(1){background-image:url('assets/hero.jpg')}
  .hero-bg i:nth-child(2){background-image:url('assets/christmas.webp');background-position:50% 52%}
  .hero-bg i:nth-child(3){background-image:url('assets/izborsk.webp')}
- .identity-hero[data-scene="0"] .hero-bg i:nth-child(1),.identity-hero[data-scene="1"] .hero-bg i:nth-child(2),.identity-hero[data-scene="2"] .hero-bg i:nth-child(3){opacity:.82}
- .identity-hero:before{background:linear-gradient(180deg,#081927ce 0%,#0b253760 26%,transparent 48%,#10253666 73%,#1c303d 99%),linear-gradient(90deg,#081f32d1 0%,#0a2133af 38%,#0d253948 68%,#0d283864)}
- .identity-hero:after{opacity:.69}
+ .identity-hero[data-scene="0"] .hero-bg i:nth-child(1),.identity-hero[data-scene="1"] .hero-bg i:nth-child(2),.identity-hero[data-scene="2"] .hero-bg i:nth-child(3){opacity:.91}
  .winter-cover .hero-content{padding-top:calc(var(--nav) + var(--crown) + 15px)}
  .winter-cover .hero-copy,.winter-cover .hero-meta,.winter-cover .textbutton,.journey-controls,.journey-status{text-shadow:0 1px 4px #071523,0 3px 16px #071523}
  .winter-cover .hero-actions .btn{min-width:212px}
@@ -227,7 +243,6 @@
  .day-panel .day-image.winter-postcard{grid-template-columns:1fr 1fr}
 }
 @media screen and (max-width:760px){
- .identity-hero:before{background:linear-gradient(180deg,#071c2ad9 0%,#10243688 26%,#14293725 45%,#0b23369e 65%,#1c303d 91%)}
  .hero-bg i{background-position:52% center}
  .winter-cover .hero-content{padding-top:calc(var(--nav) + var(--crown) + 7px)}
  .journey-stage{height:clamp(218px,min(74vw,34svh),330px)}
@@ -273,9 +288,13 @@
  .identity-hero[data-early][data-scene="2"] .hero-bg i:nth-child(3){background-image:url('assets/pskov.webp')}
  .day-cards .day-card[data-open-day]{overflow:hidden;justify-content:flex-start;--fl:32%;--fr:30%}
  .day-window,.window-picture{position:relative;width:100%;padding:0;display:block;aspect-ratio:1.85;border-radius:18px 18px 0 0;overflow:hidden}
- .window-picture{background:#132e40;cursor:zoom-in}
+ .window-picture{
+  background:transparent;cursor:zoom-in;
+  -webkit-mask-image:linear-gradient(#000 60%,transparent 100%);
+  mask-image:linear-gradient(#000 60%,transparent 100%)
+ }
  .window-picture img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease-soft)}
- .window-picture:after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 2px #fff9;border-radius:inherit;background:linear-gradient(transparent 62%,var(--pskov-day) 100%)}
+ .window-picture:after{content:"";position:absolute;inset:0;box-shadow:inset 0 2px 2px #fff9;border-radius:inherit}
  .day-card .image-zoom{font-size:15px;color:#fff5e9;line-height:1.35;background:#0c253acc;position:absolute;top:13px;bottom:auto;right:13px;z-index:1}
  .image-zoom{gap:8px;align-items:center}
  .image-zoom svg,#album-pager svg{fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px;flex:none}
@@ -326,7 +345,6 @@
 @media print{.day-window{display:none}}
 
 @media screen and (max-width:760px){
- .identity-hero[data-scene="2"]:before{background:linear-gradient(180deg,#071c2adc 0%,#102436a6 29%,#14293740 46%,#0b2336ba 65%,#1c303d 91%)}
  .day-card .day-card-select h3{overflow-wrap:anywhere}
  .medal-toy{inset:16% 6% 20%}
 }
