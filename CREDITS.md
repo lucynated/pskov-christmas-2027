@@ -6,4 +6,6 @@
 
 ## Updated visual identity
 
-User-supplied pskov-crystal-ST-Bilibin bundle: crystal figures, three day colors and AI-generated frost backgrounds. Interactive figures bundle Three.js; see THREE-LICENSE.txt. ST-Bilibin by Alexander Stan Shimanov is unchanged; author and use terms: https://shimanov.pro/st-bilibin (also ST-Bilibin-README.txt). Body text uses Golos Text.
+User-supplied pskov-crystal-ST-Bilibin bundle: crystal figures, three day colors and AI-generated frost backgrounds. Interactive figures bundle Three.js; see THREE-LICENSE.txt. ST-Bilibin by Alexander Stan Shimanov is unchanged; author and use terms: https://shimanov.pro/st-bilibin (also ST-Bilibin-README.txt). All landing-page text uses ST-Bilibin.
+
+The active page now uses only the supplied crystal identity imagery, including all detail previews and dialogs. Earlier landscape illustration assets are retained in the repository history but are not referenced by the page.
