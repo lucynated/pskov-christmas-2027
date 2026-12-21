@@ -1,0 +1,18 @@
+[
+  {
+    "asset": "pskov",
+    "prompt": "Use case: illustration-story. Asset type: wide landscape illustration for a refined Russian winter travel website. Primary request: a richly detailed, elegant view of the Pskov Kremlin from the river in daylight in early January, limestone fortress walls, squat medieval towers, white Trinity Cathedral with onion domes in the distance, deep snow on the banks and roofs, a few warm windows, delicate frosty birch branches at the edge. Style: modern Russian fairy tale, sophisticated painterly editorial illustration with tactile stone, snow and crisp architectural linework, not a photograph or an exact architectural reconstruction. Palette: midnight blue, icy turquoise, pearl white, restrained warm brass. Composition: horizontal 3:2, clear sense of depth, wide river foreground, welcoming calm mood. No letters, no signage, no typography, no watermark, no people in close-up, no religious service."
+  },
+  {
+    "asset": "christmas",
+    "prompt": "Use case: illustration-story. Asset type: horizontal 3:2 illustrated chapter cover for a refined Russian winter travel website. Primary request: folk Christmas in a historic Russian town square inspired by Pskov: glowing wooden market stalls, a handmade eight-point caroling star, a small traditional wooden puppet nativity theatre on a craft stall, woven mittens, clay toys and gingerbread, bundled visitors seen from behind, snow and blue twilight. Style: contemporary Russian fairy tale, refined painterly editorial illustration with convincing material depth, not a documentary photo or an event poster. Palette: deep winter navy, icy teal, pearl snow, warm candle amber and small burgundy accents. Atmosphere: cultural, festive, intimate, romantic, sophisticated, no kitsch. The craft objects and wooden theatre are the visual focus. No text, no logos, no readable signs, no watermark, no church service."
+  },
+  {
+    "asset": "izborsk",
+    "prompt": "Use case: illustration-story. Asset type: horizontal 3:2 winter travel chapter illustration. Primary request: an atmospheric historical landscape inspired by Izborsk fortress in Russia: rugged grey limestone walls and a massive round stone tower with a low conical wooden roof, the fortress above a broad snowy valley, bare birches, a cold luminous morning sky. Style: sophisticated modern Russian fairy tale editorial painting with crisp stone textures, layered winter light and spatial depth. Architectural inspiration, not a photograph or an exact reconstruction. Palette: icy pearl, blue slate, deep teal, very restrained warm sunlight. Composition: fortress occupies the right half, wide valley and sky create breathing room, eye-level view from the snowy path, no giant mountains. No text, no watermark, no logos, no close-up people."
+  },
+  {
+    "asset": "crafts",
+    "prompt": "Use case: illustration-story. Asset type: horizontal 3:2 detailed image for a Russian cultural winter itinerary. Primary request: an elegant still life of traditional Russian craft objects inspired by Pskov and Izborsk: glazed relief stove tiles in green, ivory and amber, a small handmade metal pendant with a plant motif, linen embroidery, a carved wooden Christmas ornament, on a dark wooden museum worktable beside a frost-patterned window. Style: refined contemporary fairy tale editorial illustration, beautiful tactile materials and dimensional light, painterly but precise, not a photograph of a named exhibition or actual museum objects. Palette: midnight navy shadows, cool pearly daylight, emerald glaze, warm brass highlights. Romantic calm detail study. No text, no signage, no logos, no watermark."
+  }
+]
