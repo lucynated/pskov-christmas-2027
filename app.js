@@ -153,6 +153,7 @@ function showDay(i,{focus=false,scroll=false,animate=true}={}){
  if(scroll)document.getElementById('planner').scrollIntoView({behavior});
  else if(returnToHeading)window.scrollTo({top:Math.max(0,window.scrollY+panel.getBoundingClientRect().top-tabHeight-24),behavior});
  if(animate&&changed)animateDay(panel);
+ document.dispatchEvent(new CustomEvent('pskov-day',{detail:i}));
  save();
 }
 function setMood(i,id){state.moods[i]=id;renderDay(i,{animate:true});save();document.querySelector(`#panel-${i} [data-mood="${id}"]`)?.focus({preventScroll:true});notify(`${DATA.days[i].date}: ${variant(i).name}`);}
@@ -192,8 +193,17 @@ function syncPersonalStorage(){try{if(personalPayload)localStorage.setItem(PERSO
 function restoreUndo(){const previous=undoHistory.pop();if(!previous)return;try{const p=previous.personal?validatePersonal(previous.personal):null;usePersonal(p);state=previous.state;state.edit=false;syncPersonalStorage();renderAll();showDay(state.day);paintChecklist();document.getElementById('notes').value=state.notes;save();notify('Последнее изменение отменено.');}catch(_){notify('Не удалось восстановить это изменение.');syncTools();}}
 function decorateFrost(root=document){root.querySelectorAll('.mood,.day-card,.stop,.day-aside,.food-card,.notes-card,.postcard,.local-tools,.day-image').forEach(el=>{if(!el.querySelector(':scope > .frost-rim')){const rim=document.createElement('span');rim.className='frost-rim';rim.setAttribute('aria-hidden','true');el.append(rim);}});}
 function decorateDay(i){
- const panel=document.getElementById('panel-'+i),key=i===0?'pskov':i===1?(state.moods[i]==='craft'?'crafts':'christmas'):(state.moods[i]==='home'?'pskov':'izborsk'),a=ART[key];
- const image=document.createElement('figure');image.className='day-image';image.innerHTML=`<div class="identity-art-shell" data-figure-block>${a.model?`<pskov-figure model="${a.model}" poster="assets/${a.file}" angle="-12" seconds="20"><img src="assets/${a.file}" alt="${esc(a.caption)}" width="1600" height="1600" loading="lazy"></pskov-figure>`:`<img src="assets/${a.file}" alt="${esc(a.caption)}" width="1600" height="1600" loading="lazy">`}</div><figcaption><span class="art-tag">${DATA.days[i].date} · образ дня</span><h4>${a.title}</h4><p>${a.desc}</p><span class="art-tag">Хрустальная коллекция · декоративный образ</span></figcaption>`;
+ const panel=document.getElementById('panel-'+i),art=document.getElementById('journey-art-'+i);
+ const dayCards=[
+  ['Первый вечер в Пскове','У слияния двух рек найдите ракурс, где за крепостной стеной видны купола Троицкого собора. Здесь можно сделать первый снимок вдвоём.'],
+  ['При свете фонаря','На ярмарке присмотрите друг другу по маленькой ёлочной игрушке. Дома они будут напоминать об этом Рождестве.'],
+  ['По карте домой',variant(i).id==='home'?'Выберите в Пскове одно место, куда хочется вернуться весной, и отметьте его на карте.':'У Изборской крепости посмотрите в сторону Городищенского озера. А за обедом выберите по одному месту, куда хочется вернуться.']
+ ];
+ const image=document.createElement('figure');image.className='day-image winter-postcard';
+ const card=art.cloneNode(false);card.removeAttribute('id');card.removeAttribute('aria-hidden');card.removeAttribute('fetchpriority');card.className='postcard-couple';card.loading='lazy';
+ const caption=document.createElement('figcaption');
+ caption.innerHTML=`<span class="art-tag">${esc(DATA.days[i].date)} · открытка для двоих</span><h4>${dayCards[i][0]}</h4><p>${dayCards[i][1]}</p><button type="button" class="postcard-save" data-postcard="${i}" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Рассмотреть и сохранить</button>`;
+ image.append(card,caption);
  panel.querySelector('.moods').before(image);
  const quick=document.createElement('div');quick.className='quick-planner interactive';quick.innerHTML=`<div><strong>Какой день хочется сейчас?</strong><p>Условия выбираете вы. Это не прогноз погоды.</p></div><div class="quick-actions"><button data-quick="clear" data-day="${i}">Ясно · гулять</button><button data-quick="cold" data-day="${i}">Холодно · в тепло</button><button data-quick="tired" data-day="${i}">Меньше сил</button></div>`;panel.querySelector('.moods').before(quick);
  panel.querySelectorAll('.stop').forEach(el=>{const row=schedule(i).rows.find(s=>s.key===el.dataset.key),art=PLACE_ART[row?.id],body=el.querySelector('.stop-body');if(art){const v=ART[art],figure=document.createElement('figure');figure.className='place-preview';figure.innerHTML=`<button data-art="${art}" aria-label="Рассмотреть хрустальный образ: ${esc(v.title)}"><img src="assets/${v.file}" width="1600" height="1600" loading="lazy" alt="${esc(v.caption)}"><span class="image-zoom">Рассмотреть образ ↗</span></button><figcaption>${esc(v.caption)}</figcaption>`;body.querySelector('.place').after(figure);}const reminder=document.createElement('button');reminder.className='calendar-link';reminder.dataset.remind=row.key;reminder.dataset.day=i;reminder.textContent='Напомнить в календаре';body.append(reminder);});
@@ -257,6 +267,10 @@ document.getElementById('notes').value=state.notes;
 document.querySelector('.snow').innerHTML=Array.from({length:24},(_,i)=>`<i style="--x:${(i*37)%100}%;--s:${i%3+1}px;--d:${13+i%8}s;--delay:-${i*1.7}s"></i>`).join('');
 function snowState(){document.body.classList.toggle('no-snow',!state.snow);document.getElementById('snow-toggle').setAttribute('aria-pressed',String(state.snow));}
 renderAll();showDay(state.day,{animate:false});checkProgress();snowState();decorateFrost();
+document.addEventListener('pskov-select',e=>{
+ const i=e.detail;
+ if(Number.isInteger(i)&&i>=0&&i<DATA.days.length&&i!==state.day)showDay(i);
+});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a');if(!b)return;
  if(b.matches('[data-tab]')){showDay(+b.dataset.tab);return;}

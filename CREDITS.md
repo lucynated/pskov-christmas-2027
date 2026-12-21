@@ -8,4 +8,6 @@
 
 User-supplied pskov-crystal-ST-Bilibin bundle: crystal figures, three day colors and AI-generated frost backgrounds. Interactive figures bundle Three.js; see THREE-LICENSE.txt. ST-Bilibin by Alexander Stan Shimanov is unchanged; author and use terms: https://shimanov.pro/st-bilibin (also ST-Bilibin-README.txt). All landing-page text uses ST-Bilibin.
 
-The active page now uses only the supplied crystal identity imagery, including all detail previews and dialogs. Earlier landscape illustration assets are retained in the repository history but are not referenced by the page.
+## Открытки и иней
+
+Из набора pskov-travelers взяты три прозрачные открытки и автономный компонент путешественников на Three.js. Из набора pskov-frost взяты веточка, разделитель и два угловых узора. Открытки — стилизованные иллюстрации. В объёмной сцене пара движется между миниатюрами, а на открытках позы и детали меняются в зависимости от дня. Лицензия Three.js приведена в THREE-LICENSE.txt.

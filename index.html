@@ -513,13 +513,54 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
 <link rel="stylesheet" href="enhancements.css?v=20261221-4">
 <link rel="stylesheet" href="identity.css?v=20261221-4">
 <link rel="stylesheet" href="polish.css?v=20261221-4">
+<link rel="stylesheet" href="journey.css?v=20261221-5">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 </head>
 <body>
 <a class="skip" href="#planner">К расписанию</a>
 <header class="header"><div class="wrap header-inner"><a class="brand" href="#top"><span class="star" aria-hidden="true">✧</span><span>ПСКОВСКАЯ ЗЕМЛЯ<small>ЗИМНИЙ ПУТЕВОДИТЕЛЬ</small></span></a><nav class="toplinks" aria-label="Разделы"><a href="#planner">Три дня</a><a href="#food">Вкус поездки</a><a href="#prep">С собой</a><a href="#local-tools">Мой план</a><button class="atmosphere" id="snow-toggle" aria-pressed="true" aria-label="Снег: включить или выключить анимацию"><span></span>Снег</button></nav></div></header>
 <main>
-<section class="hero identity-hero" id="top" aria-labelledby="hero-title"><div class="hero-bg" aria-hidden="true"></div><div class="hero-garland" aria-hidden="true"><img src="assets/crystal-garland.webp" alt="" width="2172" height="724"></div><div class="snow" aria-hidden="true"></div><div class="wrap"><div class="hero-content"><p class="hero-meta">6–8 января 2027 · из Петербурга на машине</p><h1 id="hero-title"><span>Рождество</span><span><em>в Пскове</em></span></h1><p class="hero-copy">Три зимних дня для двоих. Древний город, народное Рождество и тёплые вечера — в своём ритме.</p><div class="hero-actions"><a class="btn" href="#planner">Собрать свои три дня</a><a class="textbutton" href="#overview">Сначала — короткий план</a></div></div><div class="hero-bottom"><p class="hero-sign">Зимний маршрут по Псковской земле</p><p class="hero-caption">Псков · Изборск · 6–8 января</p></div></div></section>
+<section class="hero identity-hero" id="top" aria-labelledby="hero-title" data-scene="0">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-garland" aria-hidden="true"><img src="assets/crystal-garland.webp" alt="" width="2172" height="724"></div>
+  <div class="snow" aria-hidden="true"></div>
+  <div class="wrap winter-cover">
+    <div class="hero-content">
+      <div class="winter-heading">
+        <p class="hero-meta">6–8 января 2027 · из Петербурга на машине</p>
+        <h1 id="hero-title"><span>Рождество</span> <span><em>в Пскове</em></span></h1>
+        <div class="winter-trim" aria-hidden="true"></div>
+      </div>
+      <div class="journey" role="group" aria-label="Открытки с путешественниками">
+        <div class="journey-stage" id="journey-stage">
+          <div class="journey-cards">
+            <img id="journey-art-0" src="assets/journey-06.webp" alt="В Сочельник двое путешественников с чемоданом идут за руку" width="1162" height="1353" fetchpriority="high">
+            <img id="journey-art-1" src="assets/journey-07.webp" alt="На Рождество пара обнимается в свете фонаря" width="1162" height="1353" fetchpriority="low" aria-hidden="true">
+            <img id="journey-art-2" src="assets/journey-08.webp" alt="Перед дорогой путешественники вместе рассматривают карту" width="1162" height="1353" fetchpriority="low" aria-hidden="true">
+          </div>
+        </div>
+        <div class="journey-controls">
+          <button id="journey-play" type="button" aria-label="Пройти маршрут по открыткам" title="Пройти маршрут по открыткам">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-start" d="M8 5 19 12 8 19Z"/><path class="play-pause" d="M8 5v14M16 5v14"/></svg>
+          </button>
+          <div class="journey-dates" role="group" aria-label="Выбрать день поездки">
+            <button type="button" data-journey-day="0" aria-pressed="true" aria-controls="panel-0">6 января</button>
+            <button type="button" data-journey-day="1" aria-pressed="false" aria-controls="panel-1">7 января</button>
+            <button type="button" data-journey-day="2" aria-pressed="false" aria-controls="panel-2">8 января</button>
+          </div>
+          <button id="journey-mode" type="button" aria-pressed="false" aria-label="Посмотреть путешественников в 3D" title="Посмотреть путешественников в 3D">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2 9 5v10l-9 5-9-5V7Z M3 7l9 5 9-5m-9 5v10"/></svg><span>3D</span>
+          </button>
+        </div>
+        <p class="journey-status" role="status"></p>
+      </div>
+      <div class="winter-intro">
+        <p class="hero-copy">Три зимних дня вдвоём. От псковского Крома и рождественского вертепа до башен Изборска.</p>
+        <div class="hero-actions"><a class="btn" href="#planner">Собрать свои три дня</a><a class="textbutton" href="#overview">Короткий план</a></div>
+      </div>
+    </div>
+  </div>
+</section>
 <section class="overview wrap" id="overview" aria-label="Поездка коротко"><div class="route-kicker"><span>Петербург → Псков → Изборск → домой</span><span>03 дня / свой ритм</span></div><div class="day-cards"><article class="day-card" data-open-day="0" data-figure-block><pskov-figure class="card-figure" model="snegurochka" poster="assets/crystal-snegurochka.webp" angle="-12" seconds="20"><img src="assets/crystal-snegurochka.webp" alt="" width="1600" height="1600"></pskov-figure><button class="day-card-select" data-open-day="0"><span class="day-number">06</span><p class="eyebrow">СРЕДА · СОЧЕЛЬНИК</p><h3>Псков и вертеп</h3><p>13:00 знакомство с городом<br>16:00 вертеп · 18:30 ужин</p><span class="card-select-label">Выбрать этот день</span></button></article><article class="day-card" data-open-day="1" data-figure-block><pskov-figure class="card-figure" model="angel" poster="assets/crystal-angel.webp" angle="-12" seconds="20"><img src="assets/crystal-angel.webp" alt="" width="1600" height="1600"></pskov-figure><button class="day-card-select" data-open-day="1"><span class="day-number">07</span><p class="eyebrow">ЧЕТВЕРГ · РОЖДЕСТВО</p><h3>Рождество в городе</h3><p>10:30 маршрут · 13:00 окно для ярмарки<br>К 16:00 — закончить прогулки</p><span class="card-select-label">Выбрать этот день</span></button></article><article class="day-card" data-open-day="2" data-figure-block><pskov-figure class="card-figure" model="tree" poster="assets/crystal-tree.webp" angle="-12" seconds="20"><img src="assets/crystal-tree.webp" alt="" width="1600" height="1600"></pskov-figure><button class="day-card-select" data-open-day="2"><span class="day-number">08</span><p class="eyebrow">ПЯТНИЦА · ИЗБОРСК</p><h3>Изборск и ремёсла</h3><p>10:00 крепость · 11:45 выставка<br>14:00 дорога домой</p><span class="card-select-label">Выбрать этот день</span></button></article></div><div class="overview-note"><span>Наведите на блок — фигурка оживёт. Нажмите на день, чтобы собрать маршрут.</span><span>Афиши: сезон 2026/27 · сверены 21 декабря 2026</span></div></section>
 <noscript><div class="wrap noscript">Подробный конструктор работает с JavaScript. Включите JavaScript в браузере, чтобы выбирать сценарии и раскрывать остановки. Короткий исходный план показан выше.</div></noscript>
 <section class="planner" id="planner" aria-labelledby="planner-title"><div class="wrap"><div class="section-head"><div><p class="eyebrow">ВАШ РИТМ</p><h2 id="planner-title">Выберите день<br>и настроение</h2></div><p>Выберите настроение. Откройте остановку, чтобы узнать детали. В режиме настройки можно менять порядок, длительность и состав дня.</p></div><div class="daytabs" role="tablist" aria-label="Дни поездки"></div><div class="print-only print-title"><h1>Рождество в Пскове</h1><p>6–8 января 2027 · Зимний маршрут по Псковской земле</p><p>Все часы — московские. Дороги и посещения рассчитаны ориентировочно. Места и столики не забронированы.</p></div><div class="route-actions interactive"><span class="device-mode" id="device-mode"></span><button id="undo-change" disabled>↶ Отменить правку</button><button id="open-reminder">Напоминание</button></div><div id="panels"></div><p class="save-state" id="save-status" role="status"></p></div></section>
@@ -539,10 +580,17 @@ h2,.section-head h2,.prep h2{font-size:clamp(29px,2.8vw,39px);line-height:1.36;l
 <dialog class="site-dialog" id="import-dialog" aria-labelledby="import-title"><button class="dialog-close" data-close="import-dialog" aria-label="Закрыть">×</button><p class="art-tag">Только на вашем устройстве</p><h2 id="import-title">Подключить этот план?</h2><p id="import-note"></p><pre id="import-summary"></pre><p class="dialog-status">Содержимое останется в браузере этого устройства. Оно не отправляется на GitHub или другим посетителям. На общем устройстве не сохраняйте личные данные.</p><div class="dialog-actions"><button id="apply-import">Подключить на этом устройстве</button><button class="secondary" data-close="import-dialog">Отмена</button></div></dialog>
 <dialog class="site-dialog" id="reminder-dialog" aria-labelledby="reminder-heading"><button class="dialog-close" data-close="reminder-dialog" aria-label="Закрыть">×</button><p class="art-tag">Напоминание через ваш календарь</p><h2 id="reminder-heading">Не пропустить момент</h2><p>Скачайте событие и добавьте его в календарь телефона или компьютера. Календарь сможет напомнить и при закрытой странице — если у него включены уведомления.</p><form id="reminder-form"><div class="reminder-fields"><label class="wide">О чём напомнить<input id="reminder-title" maxlength="180" required></label><label>Дата<input id="reminder-date" type="date" min="2027-01-05" max="2027-01-08" required></label><label>Время по Москве<input id="reminder-time" type="time" required></label><label class="wide">Напомнить заранее<select id="reminder-minutes"><option value="0">В момент начала</option><option value="15">За 15 минут</option><option value="30" selected>За 30 минут</option><option value="60">За час</option><option value="1440">За сутки</option></select></label></div><p class="privacy-note">Часовой пояс события — Москва, UTC+3. После добавления проверьте, что календарь сохранил напоминание: некоторые приложения импортируют его без сигнала.</p><p class="dialog-status" id="reminder-error" role="alert" hidden></p><p class="dialog-status" id="reminder-result" role="status" hidden></p><div class="dialog-actions"><button type="submit" id="download-ics">Скачать событие .ics</button><button type="button" class="secondary" data-close="reminder-dialog">Закрыть</button></div></form></dialog>
 
+<dialog id="souvenir" class="site-dialog" aria-label="Памятная открытка">
+  <button class="dialog-close" data-close="souvenir" aria-label="Закрыть открытку">×</button>
+  <img id="souvenir-preview" alt="">
+  <a class="btn" id="souvenir-download" download>Скачать открытку</a>
+  <p>На телефоне можно удержать открытку, чтобы сохранить её в фото.</p>
+</dialog>
 <script src="calendar.js"></script>
-<script src="app.js?v=20261221-4"></script>
+<script src="app.js?v=20261221-5"></script>
 <script defer src="figures.js"></script>
 <script defer src="identity.js?v=20261221-4"></script>
 <script defer src="motion.js?v=20261221-4"></script>
+<script defer src="journey.js?v=20261221-5"></script>
 </body>
 </html>
